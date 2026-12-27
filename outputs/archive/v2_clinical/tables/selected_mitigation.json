@@ -1,0 +1,54 @@
+{
+  "rule": "per approach: validation recall >= 0.70 and FPR <= 0.50 (experimental project criteria, not a medical standard); then lowest worst-case EO difference over stable groups; ties -> lowest FPR",
+  "data_used": "train (fit) + validation (thresholds and selection); test not used",
+  "selected": {
+    "group_threshold": {
+      "category": "post",
+      "candidate": "post_group_min_EO_age_group",
+      "threshold": "{\"<30\": 0.065, \"60+\": 0.1, \"30-60\": 0.08}",
+      "validation_recall": 0.7392265193370166,
+      "validation_FPR": 0.49687588753195117,
+      "validation_pr_auc": 0.23359674272452519,
+      "validation_worst_EO_stable": 0.1137992038920832
+    },
+    "hybrid_resampling": {
+      "category": "pre",
+      "candidate": "pre_resample_age_group_kamiran",
+      "threshold": "0.095",
+      "validation_recall": 0.7281767955801105,
+      "validation_FPR": 0.47543311559216134,
+      "validation_pr_auc": 0.230212559266216,
+      "validation_worst_EO_stable": 0.2124372546015103
+    },
+    "random_oversampling": {
+      "category": "pre",
+      "candidate": "pre_random_oversampling_ratio1.0",
+      "threshold": "0.445",
+      "validation_recall": 0.7027624309392265,
+      "validation_FPR": 0.4627946606077819,
+      "validation_pr_auc": 0.22536982832385322,
+      "validation_worst_EO_stable": 0.2410884961426319
+    },
+    "random_undersampling": {
+      "category": "pre",
+      "candidate": "pre_random_undersampling_ratio1.0",
+      "threshold": "0.46",
+      "validation_recall": 0.7027624309392265,
+      "validation_FPR": 0.4564754331155922,
+      "validation_pr_auc": 0.22535137897672633,
+      "validation_worst_EO_stable": 0.2398181021900983
+    },
+    "weighted_loss": {
+      "category": "in",
+      "candidate": "in_weights_age_group_balanced",
+      "threshold": "0.445",
+      "validation_recall": 0.7,
+      "validation_FPR": 0.45278330019880714,
+      "validation_pr_auc": 0.23132072460251307,
+      "validation_worst_EO_stable": 0.22084315470659766
+    }
+  },
+  "approaches_without_eligible_candidate": {
+    "threshold_optimizer": "post_threshold_optimizer_age_group: recall 0.640 < 0.70"
+  }
+}

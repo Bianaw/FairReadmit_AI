@@ -1,0 +1,208 @@
+C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+train 63,577 | val 15,894 | test 19,869 encounters; no patient appears in more than one split
+  logreg_stageB_with                     PR-AUC 0.2251
+  logreg_stageB_without                  PR-AUC 0.2247
+  xgboost_stageB_with                    PR-AUC 0.2303
+  xgboost_stageB_without                 PR-AUC 0.228
+  dummy_most_frequent                    done
+  dummy_stratified                       done
+  logreg_tuned_with_base                 done
+  logreg_tuned_with_fe                   done
+  xgboost_tuned_with_base                done
+  xgboost_tuned_with_fe                  done
+  lightgbm_tuned_with_base               done
+  lightgbm_tuned_with_fe                 done
+  catboost_tuned_with_base               done
+  catboost_tuned_with_fe                 done
+  random_forest_tuned_with_base          done
+  random_forest_tuned_with_fe            done
+  extra_trees_tuned_with_base            done
+  extra_trees_tuned_with_fe              done
+  logreg_tuned_without_base              done
+  logreg_tuned_without_fe                done
+  xgboost_tuned_without_base             done
+  xgboost_tuned_without_fe               done
+  lightgbm_tuned_without_base            done
+  lightgbm_tuned_without_fe              done
+  catboost_tuned_without_base            done
+  catboost_tuned_without_fe              done
+  random_forest_tuned_without_base       done
+  random_forest_tuned_without_fe         done
+  extra_trees_tuned_without_base         done
+  extra_trees_tuned_without_fe           done
+  lightgbm_tuned_without_fe_onehot       done
+  lightgbm_tuned_without_fe_target       done
+  xgboost_tuned_without_fe_target        done
+  catboost_tuned_without_fe_onehot       done
+  xgboost_tuned_with_fe_top10            done
+  xgboost_tuned_with_fe_top15            done
+  xgboost_tuned_with_fe_top20            done
+  xgboost_tuned_with_fe_top30            done
+  ens_vote_logit_all4                    done
+  ens_stack_cat_lgbm_xgb                 done
+  ens_stack_all4                         done
+  ens_vote_prob_cat_lgbm_xgb             done
+  ens_vote_logit_cat_lgbm_xgb            done
+
+Validation, top 15 with age-group thresholds:
+                              key  threshold  accuracy  worst_EO_stable                                  age_thresholds  age_accuracy  age_worst_EO
+       catboost_tuned_without_fe     0.4557    0.8659           0.1689    {"<30": 0.572, "30-60": 0.48, "60+": 0.4493}        0.8672        0.0394
+     catboost_tuned_without_base     0.4577    0.8658           0.1538   {"<30": 0.571, "30-60": 0.4707, "60+": 0.454}        0.8669        0.0491
+          ens_stack_cat_lgbm_xgb     0.2408    0.8646           0.1681  {"<30": 0.36, "30-60": 0.26435, "60+": 0.2313}        0.8654        0.0423
+catboost_tuned_without_fe_onehot     0.4467    0.8633           0.1642  {"<30": 0.5807, "30-60": 0.4622, "60+": 0.441}        0.8646        0.0413
+                  ens_stack_all4     0.2431    0.8670           0.1855  {"<30": 0.389, "30-60": 0.242, "60+": 0.23543}        0.8644        0.0426
+          xgboost_stageB_without     0.2297    0.8630           0.1356  {"<30": 0.36, "30-60": 0.2458, "60+": 0.22592}        0.8637        0.0421
+      ens_vote_prob_cat_lgbm_xgb     0.4480    0.8637           0.1839   {"<30": 0.579, "30-60": 0.48, "60+": 0.43476}        0.8632        0.0496
+     ens_vote_logit_cat_lgbm_xgb     0.4386    0.8637           0.1831  {"<30": 0.615, "30-60": 0.4386, "60+": 0.4309}        0.8625        0.0475
+             ens_vote_logit_all4     0.3717    0.8617           0.2102  {"<30": 0.52, "30-60": 0.3964, "60+": 0.36385}        0.8625        0.0358
+       lightgbm_tuned_without_fe     0.6738    0.8615           0.1665  {"<30": 0.788, "30-60": 0.6817, "60+": 0.6701}        0.8625        0.0436
+  random_forest_tuned_without_fe     0.2196    0.8625           0.2743 {"<30": 0.344, "30-60": 0.2298, "60+": 0.20925}        0.8606        0.0374
+        xgboost_tuned_without_fe     0.2212    0.8604           0.1800 {"<30": 0.355, "30-60": 0.2255, "60+": 0.21555}        0.8597        0.0444
+     lightgbm_tuned_without_base     0.6690    0.8574           0.1579 {"<30": 0.788, "30-60": 0.6816, "60+": 0.66303}        0.8586        0.0425
+      xgboost_tuned_without_base     0.2241    0.8630           0.1847  {"<30": 0.331, "30-60": 0.2246, "60+": 0.2127}        0.8585        0.0489
+  extra_trees_tuned_without_base     0.2001    0.8585           0.2117 {"<30": 0.281, "30-60": 0.2088, "60+": 0.19297}        0.8577        0.0472
+
+Fairlearn cross-check: {'passed': 387, 'skipped (metric undefined in a group)': 0}
+
+Selected base model for stage C (validation only):
+ {
+  "key": "catboost_tuned_without_fe",
+  "model": "CatBoost (tuned, + engineered features)",
+  "algorithm": "catboost",
+  "family": "tuned",
+  "protected_attributes": "without",
+  "features": "stage B + engineered",
+  "input_features": [
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "number_diagnoses",
+    "admission_type_id",
+    "discharge_disposition_id",
+    "admission_source_id",
+    "medical_specialty",
+    "diag_1_group",
+    "diag_2_group",
+    "diag_3_group",
+    "max_glu_serum",
+    "A1Cresult",
+    "change",
+    "diabetesMed",
+    "metformin",
+    "repaglinide",
+    "nateglinide",
+    "chlorpropamide",
+    "glimepiride",
+    "acetohexamide",
+    "glipizide",
+    "glyburide",
+    "tolbutamide",
+    "pioglitazone",
+    "rosiglitazone",
+    "acarbose",
+    "miglitol",
+    "troglitazone",
+    "tolazamide",
+    "insulin",
+    "glyburide-metformin",
+    "glipizide-metformin",
+    "glimepiride-pioglitazone",
+    "metformin-rosiglitazone",
+    "metformin-pioglitazone",
+    "total_prior_visits",
+    "n_meds_active",
+    "n_meds_changed",
+    "labs_per_day",
+    "meds_per_day",
+    "prior_encounters_in_data"
+  ],
+  "encoding": "native_str",
+  "params": {
+    "iterations": 500,
+    "depth": 5,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 16.02486891017624,
+    "scale_pos_weight": 2.7895077686144236
+  },
+  "members": null,
+  "member_params": null,
+  "threshold_rule": "accuracy_first",
+  "threshold": 0.4557,
+  "validation_accuracy": 0.865861331319995,
+  "validation_balanced_accuracy": 0.5600689077845477,
+  "validation_recall": 0.16408839779005524,
+  "validation_FPR": 0.043950582220959954,
+  "validation_precision": 0.324235807860262,
+  "validation_f1": 0.21790168745414526,
+  "validation_pr_auc": 0.23654425920167255,
+  "validation_roc_auc": 0.6782211819846509,
+  "validation_worst_EO_stable": 0.16885960013403328,
+  "with_age_thresholds": {
+    "accuracy": 0.8671825846231282,
+    "worst_EO": 0.03938327076290621,
+    "thresholds": {
+      "<30": 0.572,
+      "30-60": 0.48,
+      "60+": 0.4493
+    }
+  },
+  "criteria": {
+    "min_accuracy": 0.85,
+    "max_equalized_odds_gap": 0.1,
+    "min_balanced_accuracy": 0.55
+  },
+  "selection_margin": {
+    "min_balanced_accuracy": 0.56,
+    "max_equalized_odds_gap": 0.05
+  },
+  "dummy_reference_validation": {
+    "dummy_most_frequent": {
+      "accuracy": 0.8861205486347049,
+      "balanced_accuracy": 0.5,
+      "recall_TPR": 0.0,
+      "precision": null,
+      "f1": 0.0,
+      "FPR": 0.0
+    },
+    "dummy_stratified": {
+      "accuracy": 0.800050333459167,
+      "balanced_accuracy": 0.5015085493354003,
+      "recall_TPR": 0.11491712707182321,
+      "precision": 0.11659192825112108,
+      "f1": 0.11574846967167501,
+      "FPR": 0.11190002840102244
+    }
+  },
+  "candidates_evaluated": 43,
+  "candidates_in_pool": 23,
+  "candidates_meeting_criteria_with_age_thresholds": 20,
+  "runner_up": {
+    "key": "catboost_tuned_without_base",
+    "model": "CatBoost (tuned)",
+    "age_accuracy": 0.8668680005033346,
+    "age_worst_EO": 0.049100860046911665
+  },
+  "most_accurate_with_one_threshold": {
+    "key": "ens_stack_all4",
+    "model": "Stacking (logistic regression on log-odds): CatBoost + LightGBM + XGBoost + RF",
+    "accuracy": 0.8669938341512521,
+    "worst_EO_stable": 0.18549089690606502
+  },
+  "rule": "pool: no protected attributes as inputs; model and age-group thresholds chosen together: highest validation accuracy with balanced accuracy >= 0.56 and worst-case EO gap <= 0.05. 'threshold' is the single threshold of the model before mitigation: highest validation accuracy with balanced accuracy >= 0.56",
+  "data_used": "train (fit, hyperparameter tuning by grouped CV) + validation (threshold and selection); test not used",
+  "previous_selection": {
+    "key": "lightgbm_tuned_without_base",
+    "model": "LightGBM (tuned)",
+    "threshold_rule": "accuracy_priority",
+    "threshold": 0.6,
+    "validation_accuracy": 0.8121932804832012,
+    "validation_recall": 0.3005524861878453
+  }
+}

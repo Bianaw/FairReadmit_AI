@@ -1,0 +1,86 @@
+{
+  "rule": "requirements: accuracy >= 85%, worst-case Equalized Odds gap <= 0.10 (stable groups), balanced accuracy >= 0.55; chosen: the highest validation accuracy with a safety margin (balanced accuracy >= 0.56 and worst-case EO gap <= 0.05); recall, precision and F1 are reported without a minimum",
+  "data_used": "train (fit) + validation (thresholds and selection); test not used",
+  "base_model": "catboost_tuned_without_fe",
+  "selected": {
+    "random_oversampling": {
+      "category": "pre",
+      "candidate": "pre_random_oversampling_ratio0.3",
+      "threshold": "0.6516",
+      "validation_accuracy": 0.8599471498678747,
+      "validation_balanced_accuracy": 0.5603429148863723,
+      "validation_recall": 0.1723756906077348,
+      "validation_FPR": 0.05168986083499006,
+      "validation_pr_auc": 0.22441764770857608,
+      "validation_worst_EO_stable": 0.14597341673182174,
+      "criteria_not_met": "Equalized Odds gap 0.146 > 0.10"
+    },
+    "random_undersampling": {
+      "category": "pre",
+      "candidate": "pre_random_undersampling_ratio0.85",
+      "threshold": "0.833812",
+      "validation_accuracy": 0.8501321253303133,
+      "validation_balanced_accuracy": 0.5603417772763576,
+      "validation_recall": 0.1850828729281768,
+      "validation_FPR": 0.06439931837546152,
+      "validation_pr_auc": 0.2259973944258639,
+      "validation_worst_EO_stable": 0.1279906176700547,
+      "criteria_not_met": "Equalized Odds gap 0.128 > 0.10"
+    },
+    "hybrid_resampling": {
+      "category": "pre",
+      "candidate": "pre_resample_age_group_kamiran",
+      "threshold": "0.4689",
+      "validation_accuracy": 0.8688184220460551,
+      "validation_balanced_accuracy": 0.5600522751415736,
+      "validation_recall": 0.16022099447513813,
+      "validation_FPR": 0.04011644419199091,
+      "validation_pr_auc": 0.24042881794202117,
+      "validation_worst_EO_stable": 0.17120518262035073,
+      "criteria_not_met": "Equalized Odds gap 0.171 > 0.10"
+    },
+    "weighted_loss": {
+      "category": "in",
+      "candidate": "in_weights_racexage_groupxgender_balanced",
+      "threshold": "0.85417",
+      "validation_accuracy": 0.8563608909022272,
+      "validation_balanced_accuracy": 0.5600045347488863,
+      "validation_recall": 0.17624309392265194,
+      "validation_FPR": 0.0562340244248793,
+      "validation_pr_auc": 0.23162446378538726,
+      "validation_worst_EO_stable": 0.15556796604490114,
+      "criteria_not_met": "Equalized Odds gap 0.156 > 0.10"
+    },
+    "group_threshold": {
+      "category": "post",
+      "candidate": "post_group_accuracy_EO_age_group",
+      "threshold": "{\"<30\": 0.572, \"30-60\": 0.48, \"60+\": 0.4493}",
+      "validation_accuracy": 0.8671825846231282,
+      "validation_balanced_accuracy": 0.560092209175884,
+      "validation_recall": 0.16243093922651933,
+      "validation_FPR": 0.04224652087475149,
+      "validation_pr_auc": 0.23654425920167255,
+      "validation_worst_EO_stable": 0.03938327076290621,
+      "criteria_not_met": ""
+    },
+    "threshold_optimizer": {
+      "category": "post",
+      "candidate": "post_threshold_optimizer_age_group_balanced_accuracy",
+      "threshold": "randomised per group (fairlearn)",
+      "validation_accuracy": 0.5916698125078647,
+      "validation_balanced_accuracy": 0.6275590341141783,
+      "validation_recall": 0.6740331491712708,
+      "validation_FPR": 0.41891508094291396,
+      "validation_pr_auc": 0.23654425920167255,
+      "validation_worst_EO_stable": 0.09328406307738579,
+      "criteria_not_met": "accuracy 0.592 < 0.85"
+    }
+  },
+  "approaches_without_eligible_candidate": {
+    "random_oversampling": "pre_random_oversampling_ratio0.3: Equalized Odds gap 0.146 > 0.10; pre_random_oversampling_ratio0.5: accuracy 0.845 < 0.85; Equalized Odds gap 0.164 > 0.10; pre_random_oversampling_ratio0.7: accuracy 0.846 < 0.85; Equalized Odds gap 0.173 > 0.10; pre_random_oversampling_ratio0.85: accuracy 0.850 < 0.85; Equalized Odds gap 0.216 > 0.10; pre_random_oversampling_ratio1.0: accuracy 0.835 < 0.85; Equalized Odds gap 0.135 > 0.10",
+    "random_undersampling": "pre_random_undersampling_ratio0.3: Equalized Odds gap 0.167 > 0.10; pre_random_undersampling_ratio0.5: Equalized Odds gap 0.159 > 0.10; pre_random_undersampling_ratio0.7: Equalized Odds gap 0.141 > 0.10; pre_random_undersampling_ratio0.85: Equalized Odds gap 0.128 > 0.10; pre_random_undersampling_ratio1.0: accuracy 0.843 < 0.85; Equalized Odds gap 0.134 > 0.10",
+    "hybrid_resampling": "pre_resample_age_group_kamiran: Equalized Odds gap 0.171 > 0.10; pre_resample_age_group_balanced: accuracy 0.843 < 0.85; Equalized Odds gap 0.103 > 0.10; pre_resample_racexage_groupxgender_kamiran: Equalized Odds gap 0.182 > 0.10; pre_resample_racexage_groupxgender_balanced: accuracy 0.848 < 0.85; Equalized Odds gap 0.178 > 0.10",
+    "weighted_loss": "in_weights_age_group_kamiran: Equalized Odds gap 0.169 > 0.10; in_weights_age_group_balanced: Equalized Odds gap 0.175 > 0.10; in_weights_racexage_groupxgender_kamiran: Equalized Odds gap 0.171 > 0.10; in_weights_racexage_groupxgender_balanced: Equalized Odds gap 0.156 > 0.10",
+    "threshold_optimizer": "post_threshold_optimizer_age_group_accuracy: balanced accuracy 0.504 < 0.55; post_threshold_optimizer_age_group_balanced_accuracy: accuracy 0.592 < 0.85"
+  }
+}

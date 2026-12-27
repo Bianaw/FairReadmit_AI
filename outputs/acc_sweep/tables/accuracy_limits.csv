@@ -1,0 +1,59 @@
+pool,model,method,configuration,options_examined,max_accuracy_meeting_balanced_and_EO,max_accuracy_meeting_balanced
+tested,logreg_stageB_without,none,one threshold,113,0.853215049704291,0.8632188247137285
+extended,logreg_stageB_without,group_threshold,one threshold per age group,555220,0.8638479929533157,0.8663646659116648
+tested,xgboost_stageB_without,none,one threshold,96,0.8130741160186233,0.872970932427331
+extended,xgboost_stageB_without,group_threshold,one threshold per age group,480168,0.8728450987794136,0.8747326034981754
+tested,logreg_tuned_without_base,none,one threshold,79,0.8534667170001259,0.8618346545866364
+extended,logreg_tuned_without_base,group_threshold,one threshold per age group,803136,0.8661129986158299,0.8685038379262615
+tested,logreg_tuned_without_fe,none,one threshold,81,0.8419529382156788,0.8622121555303889
+extended,logreg_tuned_without_fe,group_threshold,one threshold per age group,762552,0.8654209135522839,0.8698250912293948
+tested,xgboost_tuned_without_base,none,one threshold,81,,0.8668680005033346
+extended,xgboost_tuned_without_base,group_threshold,one threshold per age group,383320,0.8712092613564867,0.873663017490877
+tested,xgboost_tuned_without_fe,none,one threshold,79,,0.8686925883981377
+extended,xgboost_tuned_without_fe,group_threshold,one threshold per age group,370656,0.8692588398137662,0.8737259343148358
+tested,lightgbm_tuned_without_base,none,one threshold,67,0.8401283503208758,0.8680005033345917
+tested,lightgbm_tuned_without_base,group_threshold,one threshold per age group,1058600,0.870454259468982,0.8719642632439915
+tested,lightgbm_tuned_without_fe,none,one threshold,66,0.8162199572165597,0.8676230023908393
+extended,lightgbm_tuned_without_fe,group_threshold,one threshold per age group,568584,0.8693846734616837,0.8706430099408582
+tested,catboost_tuned_without_base,none,one threshold,86,0.8313829117906129,0.8715867623002391
+extended,catboost_tuned_without_base,group_threshold,one threshold per age group,675990,0.8730967660752486,0.8766201082169373
+tested,catboost_tuned_without_fe,none,one threshold,84,0.8301245753114382,0.8742292689065057
+extended,catboost_tuned_without_fe,group_threshold,one threshold per age group,677340,0.8757392726815151,0.8768717755127721
+tested,random_forest_tuned_without_base,none,one threshold,79,,0.8707688435887756
+extended,random_forest_tuned_without_base,group_threshold,one threshold per age group,337747,0.8693217566377249,0.8741663520825469
+tested,random_forest_tuned_without_fe,none,one threshold,77,,0.8681263369825091
+extended,random_forest_tuned_without_fe,group_threshold,one threshold per age group,351450,0.8682521706304266,0.87253051465962
+tested,extra_trees_tuned_without_base,none,one threshold,89,,0.868378004278344
+extended,extra_trees_tuned_without_base,group_threshold,one threshold per age group,356400,0.8679375865106329,0.8742292689065057
+tested,extra_trees_tuned_without_fe,none,one threshold,88,,0.8723417641877438
+extended,extra_trees_tuned_without_fe,group_threshold,one threshold per age group,394272,0.8712092613564867,0.8734113501950421
+tested,lightgbm_tuned_without_fe_onehot,none,one threshold,67,,0.8674971687429218
+extended,lightgbm_tuned_without_fe_onehot,group_threshold,one threshold per age group,572612,0.8674971687429218,0.8700767585252297
+tested,lightgbm_tuned_without_fe_target,none,one threshold,63,0.8242103938593179,0.8652321630804077
+extended,lightgbm_tuned_without_fe_target,group_threshold,one threshold per age group,562173,0.8659871649679124,0.8674342519189632
+tested,xgboost_tuned_without_fe_target,none,one threshold,78,,0.865169246256449
+extended,xgboost_tuned_without_fe_target,group_threshold,one threshold per age group,365040,0.8644142443689442,0.8693846734616837
+tested,catboost_tuned_without_fe_onehot,none,one threshold,85,0.8239587265634831,0.868378004278344
+extended,catboost_tuned_without_fe_onehot,group_threshold,one threshold per age group,706640,0.870454259468982,0.8737888511387946
+tested,ens_vote_logit_all4,none,one threshold,78,,0.8718384295960739
+extended,ens_vote_logit_all4,group_threshold,one threshold per age group,548990,0.8720900968919089,0.8741034352585881
+tested,ens_stack_cat_lgbm_xgb,none,one threshold,77,0.8118157795394488,0.8747955203221341
+extended,ens_stack_cat_lgbm_xgb,group_threshold,one threshold per age group,345728,0.8754876053856802,0.8763684409211023
+tested,ens_stack_all4,none,one threshold,78,,0.8744180193783818
+extended,ens_stack_all4,group_threshold,one threshold per age group,374144,0.8733484333710835,0.8762426072731848
+tested,ens_vote_prob_cat_lgbm_xgb,none,one threshold,76,0.8155907889769725,0.8734742670190009
+extended,ens_vote_prob_cat_lgbm_xgb,group_threshold,one threshold per age group,503580,0.873663017490877,0.8755505222096388
+tested,ens_vote_logit_cat_lgbm_xgb,none,one threshold,84,,0.8749842707940103
+extended,ens_vote_logit_cat_lgbm_xgb,group_threshold,one threshold per age group,640640,0.8726563483075375,0.8756134390335976
+tested,lightgbm_tuned_without_base,random_oversampling,pre_random_oversampling_ratio0.5,30,0.8238328929155656,0.8633446583616459
+tested,lightgbm_tuned_without_base,random_oversampling,pre_random_oversampling_ratio1.0,17,0.8195545488863722,0.8615200704668429
+tested,lightgbm_tuned_without_base,random_undersampling,pre_random_undersampling_ratio0.5,27,,0.8674342519189632
+tested,lightgbm_tuned_without_base,random_undersampling,pre_random_undersampling_ratio1.0,15,,0.8661129986158299
+tested,lightgbm_tuned_without_base,hybrid_resampling,pre_resample_age_group_kamiran,64,,0.8680005033345917
+tested,lightgbm_tuned_without_base,hybrid_resampling,pre_resample_age_group_balanced,17,0.8034478419529382,0.8639738266012331
+tested,lightgbm_tuned_without_base,hybrid_resampling,pre_resample_racexage_groupxgender_kamiran,69,,0.8643513275449856
+tested,lightgbm_tuned_without_base,hybrid_resampling,pre_resample_racexage_groupxgender_balanced,17,,0.8593808984522461
+tested,lightgbm_tuned_without_base,weighted_loss,in_weights_age_group_kamiran,67,,0.870454259468982
+tested,lightgbm_tuned_without_base,weighted_loss,in_weights_age_group_balanced,17,0.8381779287781552,0.8647917453126966
+tested,lightgbm_tuned_without_base,weighted_loss,in_weights_racexage_groupxgender_kamiran,67,0.8198062161822072,0.8685038379262615
+tested,lightgbm_tuned_without_base,weighted_loss,in_weights_racexage_groupxgender_balanced,17,,0.8647288284887379

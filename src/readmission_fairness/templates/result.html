@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% set page_title = "Prediction Results" %}
+{% set page_desc = "Model score, the decision rule and the factors that drove this score. A research output, not a diagnosis." %}
+{% block crumbs %}<i data-lucide="chevron-right"></i><a href="{{ url_for('predict_page') }}">Patient Prediction</a><i data-lucide="chevron-right"></i><span>Results</span>{% endblock %}
+
+{% block content %}
+{% set p = result.probability %}{% set t = result.threshold %}{% set flagged = result.flagged_high_risk %}
+{% set smax = [(([p, t]|max) * 1.6 / 0.05)|round(0, 'ceil') * 0.05, 1.0]|min %}
+{% set exp = result.explanation %}
+<div class="row between" id="result">
+  <div class="row">
+    <form method="post" action="{{ url_for('predict_edit') }}" style="margin:0">
+      {% for k, v in values.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+      <button class="btn btn-outline" type="submit"><i data-lucide="pencil"></i>Edit Patient Data</button>
+    </form>
+    <a class="btn btn-outline" href="{{ url_for('predict_page') }}"><i data-lucide="plus"></i>New Prediction</a>
+  </div>
+  <a class="btn btn-dark" href="{{ url_for('fairness') }}"><i data-lucide="scale"></i>Explore Model Fairness</a>
+</div>
+
+{% if sample %}
+<div class="alert teal mt-2"><i data-lucide="flask-conical"></i><div>Input from a <strong>synthetic demonstration record</strong> (Sample Patient {{ sample }}), possibly edited. The result below was computed live by the model.</div></div>
+{% endif %}
+
+<!-- ------------------------------------------------ Prediction Summary -->
+<section class="card mt-2">
+  <div class="card-head"><div><h2><span class="card-icon"><i data-lucide="gauge"></i></span>Prediction Summary</h2>
+    <p>Score of the final model and the decision rule{{ " of the patient's age group" if card.uses_age }}</p></div></div>
+  <div class="result-hero">
+    <div class="gauge" role="img" aria-label="Model score {{ '%.1f'|format(p*100) }} percent; decision threshold {{ '%.1f'|format(t*100) }} percent">
+      <svg viewBox="0 0 240 240" style="transform:none">
+        <circle class="track" cx="120" cy="120" r="100" fill="none" stroke-width="18"/>
+        <circle class="val" id="gaugeArc" cx="120" cy="120" r="100" fill="none" stroke-width="18" stroke-linecap="round"
+                stroke="{{ '#DC2626' if flagged else '#237F83' }}" stroke-dasharray="628.32" stroke-dashoffset="628.32"
+                data-target="{{ 628.32 * (1 - p) }}" transform="rotate(-90 120 120)"/>
+        <g transform="rotate({{ t * 360 }} 120 120)">
+          <line x1="120" y1="4" x2="120" y2="36" stroke="#153D4A" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="gauge-center">
+        <span class="lbl">Model score</span>
+        <span class="big">{{ '%.1f'|format(p*100) }}%</span>
+        <span class="tiny muted">Threshold {{ '%.1f'|format(t*100) }}% <span aria-hidden="true">▮</span></span>
+      </div>
+    </div>
+    <div>
+      <div class="verdict {{ 'flag' if flagged else 'noflag' }}">
+        <span class="ic"><i data-lucide="{{ 'flag' if flagged else 'circle-check' }}"></i></span>
+        <div>
+          <h2>{{ 'Flagged for Elevated Readmission Risk' if flagged else 'Not Flagged for Elevated Readmission Risk' }}</h2>
+          <p>Score {{ '%.1f'|format(p*100) }}% is {{ 'at or above' if flagged else 'below' }} the {% if card.uses_age %}{{ result.age_group|group }} age-group threshold{% else %}decision threshold{% endif %} of {{ '%.1f'|format(t*100) }}%.
+            This is a screening flag of a research model, not a diagnosis and not a prediction that the patient will{{ '' if flagged else ' not' }} be readmitted.</p>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta"><span>Prediction score</span><b>{{ '%.1f'|format(p*100) }}%</b></div>
+        <div class="meta"><span>Applied threshold</span><b>{{ '%.1f'|format(t*100) }}%</b></div>
+        {% if card.uses_age %}<div class="meta"><span>Patient age group</span><b>{{ result.age_group|group }}</b><small class="muted tiny">{{ age_label }}</small></div>
+        {% else %}<div class="meta"><span>Decision rule</span><b>One threshold</b><small class="muted tiny">same for every patient</small></div>{% endif %}
+        <div class="meta"><span>Selected model</span><b style="font-size:.86rem">{{ card.approach }}</b><small class="muted tiny">{{ card.model_type.split(' (')[0] }}</small></div>
+      </div>
+      <div class="scale" aria-hidden="true">
+        <div class="row between tiny muted" style="margin-bottom:22px"><span>Score vs. threshold (zoomed scale 0–{{ '%.0f'|format(smax*100) }}%)</span>
+          <span>Classification: <b style="color:var(--text)">{{ 'Flagged' if flagged else 'Not flagged' }}</b></span></div>
+        <div class="scale-bar">
+          <div class="scale-fill" id="scaleFill" data-width="{{ [p / smax * 100, 100]|min }}" style="width:0; background:{{ '#DC2626' if flagged else '#237F83' }}"></div>
+          <div class="scale-mark" style="left:{{ t / smax * 100 }}%" data-label="Threshold {{ '%.1f'|format(t*100) }}%"></div>
+        </div>
+        <div class="scale-axis"><span>0%</span><span>{{ '%.0f'|format(smax*50) }}%</span><span>{{ '%.0f'|format(smax*100) }}%</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card-foot">The score ranks patients by readmission risk. It is <em>not</em> a calibrated probability, so only its position relative to the threshold matters. Test accuracy {{ '%.1f'|format(card.test.accuracy*100) }}%, recall {{ '%.0f'|format(card.test.recall_TPR*100) }}%, precision {{ '%.0f'|format(card.test.precision*100) }}%: most readmissions are not flagged, and most flagged patients in the test data were <em>not</em> readmitted.</div>
+</section>
+
+<div class="grid g-main mt-3">
+  <!-- ------------------------------------------------ Explainable AI -->
+  <section class="card">
+    <div class="card-head"><div><h2><span class="card-icon"><i data-lucide="sparkles"></i></span>Explainable AI – TreeSHAP</h2>
+      <p>The {{ factors|length }} input fields with the largest contribution to this score</p></div>
+      <div class="legend"><span><i style="background:#C8553D"></i>Raises score</span><span><i style="background:#3A7BD5"></i>Lowers score</span></div></div>
+    <div class="chart-box tall"><canvas id="shapChart" role="img" aria-label="Horizontal bar chart of feature contributions"></canvas></div>
+    <div class="table-wrap mt-2">
+      <table class="tbl">
+        <thead><tr><th>Input field</th><th>Value entered</th><th class="num">Contribution (log-odds)</th><th>Effect</th></tr></thead>
+        <tbody>
+        {% for f in factors %}
+          <tr><td>{{ f.label }}</td><td>{{ f.display }}</td><td class="num">{{ '%+.3f'|format(f.contribution) }}</td>
+            <td class="nowrap">{% if f.contribution > 0 %}<span class="up-txt">↑ raises</span>{% elif f.contribution < 0 %}<span class="down-txt">↓ lowers</span>{% else %}–{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <ul class="explain-list mt-2">
+      <li><i data-lucide="sigma"></i><div><b>Units are log-odds, not percentages.</b>
+        <p>Base value {{ '%+.3f'|format(exp.base_value_log_odds) }} plus the contributions of all {{ exp.all_factors|length }} fields equals the log-odds of the score ({{ '%+.3f'|format(logit) }}, i.e. {{ '%.1f'|format(p*100) }}%). Method: {{ exp.method }}.{% if '(computed)' in factors|map(attribute='label')|join(' ') %} Fields marked “computed” are derived from the inputs above (for example lab procedures per day).{% endif %}</p></div></li>
+      <li><i data-lucide="info"></i><div><b>Describes the model, not the patient.</b>
+        <p>It shows how this model arrived at this score. It is not evidence of a medical cause or a causal relationship, and fields may act as proxies for other factors.</p></div></li>
+      <li><i data-lucide="user-round"></i><div><b>Age is not listed.</b><p>Age is not a model input{{ '; it affects only which threshold is applied' if card.uses_age else '' }}.</p></div></li>
+    </ul>
+  </section>
+
+  <!-- ------------------------------------------------ Fairness & transparency -->
+  <section class="card">
+    <div class="card-head"><div><h2><span class="card-icon"><i data-lucide="scale"></i></span>Fairness &amp; Decision Transparency</h2>
+      <p>Why this threshold, and how the decision is made</p></div></div>
+    {% if card.uses_age %}
+    <h3 style="margin-bottom:8px">Age-group thresholds ({{ card.approach }})</h3>
+    <div class="th-list">
+      {% for g, th in thresholds.items() %}
+      <div class="th-item {{ 'current' if g == result.age_group }}"><span>{{ g|group }}{% if g == result.age_group %} · this patient{% endif %}</span><b class="num">{{ '%.1f'|format(th*100) }}%</b></div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <h3 style="margin-bottom:8px">Decision threshold ({{ card.approach }})</h3>
+    <div class="th-list">
+      <div class="th-item current"><span>Every patient</span><b class="num">{{ '%.1f'|format(t*100) }}%</b></div>
+    </div>
+    {% endif %}
+    <ul class="explain-list mt-3">
+      <li><i data-lucide="split"></i><div><b>Score vs. decision rule</b>
+        <p>The model produces one score from the clinical inputs. A separate rule then flags the patient if score ≥ {{ "the threshold of the patient's age group. Changing only the age changes the threshold, never the score" if card.uses_age else "the threshold, which is the same for every patient" }}.</p></div></li>
+      {% if card.uses_age %}<li><i data-lucide="sliders-horizontal"></i><div><b>Group Threshold Adjustment</b>
+        <p>A post-processing method: the trained model is unchanged; only the decision threshold differs per age group ({{ thresholds|length }} groups).</p></div></li>{% endif %}
+      <li><i data-lucide="target"></i><div><b>Why {{ 'these thresholds' if card.uses_age else 'this threshold' }}</b>
+        <p>Chosen on the validation set only: the most accurate setting that keeps balanced accuracy ≥ {{ '%.2f'|format(criteria.select_min_balanced_accuracy) }} (so it does not simply predict “not readmitted” for everyone) and the largest Equalized Odds gap between groups ≤ {{ '%.2f'|format(criteria.select_max_eo) }}. No minimum was set for recall, so many readmissions are not flagged. Experimental project criteria, not a medical standard.</p></div></li>
+      {% if card.uses_age %}<li><i data-lucide="users"></i><div><b>How age affects the decision</b>
+        <p>This patient ({{ age_label }}) falls in group <b>{{ result.age_group|group }}</b>, so the threshold {{ '%.1f'|format(t*100) }}% was applied.</p></div></li>{% endif %}
+      <li><i data-lucide="shield-check"></i><div><b>Race and gender are not inputs</b>
+        <p>{{ 'They are used only to audit fairness, never to score a patient.' if not card.protected_attributes_as_model_inputs else 'Protected attributes are model inputs.' }} Removing them does not remove all bias: other inputs can act as proxies.</p></div></li>
+    </ul>
+    <div class="card-foot">Fairness of this model is measured on groups of patients, not on one prediction. <a href="{{ url_for('fairness') }}">See the fairness analysis →</a></div>
+  </section>
+</div>
+
+<details class="card mt-3 acc" style="padding:0">
+  <summary style="padding:16px 22px"><span class="card-icon"><i data-lucide="clipboard-list"></i></span>Entered patient data<i data-lucide="chevron-down" class="chev"></i></summary>
+  <div style="padding:0 22px 20px" class="review-grid">
+    {% for s, rows in summary %}
+    <div class="review-sec"><h3>{{ s.title }}</h3><dl>
+      {% for label, v in rows %}{% if not (s.id == 'medication' and v == 'Not prescribed') %}<dt>{{ label }}</dt><dd>{{ v }}</dd>{% endif %}{% endfor %}
+      {% if s.id == 'medication' %}<dt>Not prescribed</dt><dd>{{ rows|selectattr(1, 'equalto', 'Not prescribed')|list|length }} medications</dd>{% endif %}
+    </dl></div>
+    {% endfor %}
+  </div>
+</details>
+
+<script id="page-data" type="application/json">{{ {"factors": factors}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/result.js') }}"></script>{% endblock %}

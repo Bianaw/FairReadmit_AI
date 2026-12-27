@@ -1,0 +1,44 @@
+key,model,protected,features,max_accuracy_with_guard,max_recall_with_accuracy_85,thresholds_meeting_accuracy_and_guard
+logreg_stageB_with,Logistic regression,with,stage B,0.8008053353466718,0.18950276243093922,0
+logreg_stageB_without,Logistic regression,without,stage B,0.8003020007550019,0.18066298342541437,0
+xgboost_stageB_with,XGBoost,with,stage B,0.8064678495029571,0.20607734806629835,0
+xgboost_stageB_without,XGBoost,without,stage B,0.8048320120800302,0.19889502762430938,0
+dummy_most_frequent,Dummy (most frequent),without,stage B,,0.0,0
+dummy_stratified,Dummy (stratified random),without,stage B,,,0
+logreg_tuned_with_base,Logistic regression (tuned),with,stage B,0.8047690952560714,0.19116022099447513,0
+logreg_tuned_with_fe,"Logistic regression (tuned, + engineered features)",with,stage B + engineered,0.8029445073612684,0.19337016574585636,0
+xgboost_tuned_with_base,XGBoost (tuned),with,stage B,0.8041399270164842,0.19171270718232045,0
+xgboost_tuned_with_fe,"XGBoost (tuned, + engineered features)",with,stage B + engineered,0.8166603749842708,0.21049723756906077,0
+lightgbm_tuned_with_base,LightGBM (tuned),with,stage B,0.8115641122436139,0.19889502762430938,0
+lightgbm_tuned_with_fe,"LightGBM (tuned, + engineered features)",with,stage B + engineered,0.8148987039134264,0.19723756906077347,0
+catboost_tuned_with_base,CatBoost (tuned),with,stage B,0.8058386812633698,0.20994475138121546,0
+catboost_tuned_with_fe,"CatBoost (tuned, + engineered features)",with,stage B + engineered,0.809487857052976,0.20939226519337018,0
+random_forest_tuned_with_base,Random Forest (tuned),with,stage B,0.8035107587768969,0.19558011049723756,0
+random_forest_tuned_with_fe,"Random Forest (tuned, + engineered features)",with,stage B + engineered,0.8166603749842708,0.19723756906077347,0
+extra_trees_tuned_with_base,Extra Trees (tuned),with,stage B,0.8052095130237825,0.19337016574585636,0
+extra_trees_tuned_with_fe,"Extra Trees (tuned, + engineered features)",with,stage B + engineered,0.8134516169623758,0.19889502762430938,0
+logreg_tuned_without_base,Logistic regression (tuned),without,stage B,0.8043915943123191,0.17569060773480663,0
+logreg_tuned_without_fe,"Logistic regression (tuned, + engineered features)",without,stage B + engineered,0.8045803447841953,0.18729281767955802,0
+xgboost_tuned_without_base,XGBoost (tuned),without,stage B,0.8003649175789607,0.2005524861878453,0
+xgboost_tuned_without_fe,"XGBoost (tuned, + engineered features)",without,stage B + engineered,0.8136403674342519,0.20718232044198895,0
+lightgbm_tuned_without_base,LightGBM (tuned),without,stage B,0.8121932804832012,0.19889502762430938,0
+lightgbm_tuned_without_fe,"LightGBM (tuned, + engineered features)",without,stage B + engineered,0.8118157795394488,0.2143646408839779,0
+catboost_tuned_without_base,CatBoost (tuned),without,stage B,0.8112495281238203,0.20552486187845304,0
+catboost_tuned_without_fe,"CatBoost (tuned, + engineered features)",without,stage B + engineered,0.8126336982509123,0.21160220994475137,0
+random_forest_tuned_without_base,Random Forest (tuned),without,stage B,0.8030703410091858,0.19502762430939227,0
+random_forest_tuned_without_fe,"Random Forest (tuned, + engineered features)",without,stage B + engineered,0.8053353466717,0.1994475138121547,0
+extra_trees_tuned_without_base,Extra Trees (tuned),without,stage B,0.8147099534415503,0.19171270718232045,0
+extra_trees_tuned_without_fe,"Extra Trees (tuned, + engineered features)",without,stage B + engineered,0.812004530011325,0.19337016574585636,0
+lightgbm_tuned_without_fe_onehot,"LightGBM (tuned, + engineered features, onehot encoding)",without,stage B + engineered,0.8123820309550774,0.19668508287292819,0
+lightgbm_tuned_without_fe_target,"LightGBM (tuned, + engineered features, target encoding)",without,stage B + engineered,0.8125707814269536,0.18839779005524862,0
+xgboost_tuned_without_fe_target,"XGBoost (tuned, + engineered features, target encoding)",without,stage B + engineered,0.8047061784321128,0.19171270718232045,0
+catboost_tuned_without_fe_onehot,"CatBoost (tuned, + engineered features, onehot encoding)",without,stage B + engineered,0.8160941235686423,0.20497237569060772,0
+xgboost_tuned_with_fe_top10,"XGBoost (tuned, top 10 by train gain)",with,top 10 by train gain,0.8075374355102555,0.19116022099447513,0
+xgboost_tuned_with_fe_top15,"XGBoost (tuned, top 15 by train gain)",with,top 15 by train gain,0.805587013967535,0.1878453038674033,0
+xgboost_tuned_with_fe_top20,"XGBoost (tuned, top 20 by train gain)",with,top 20 by train gain,0.8076003523342141,0.20165745856353592,0
+xgboost_tuned_with_fe_top30,"XGBoost (tuned, top 30 by train gain)",with,top 30 by train gain,0.8153391216811375,0.20994475138121546,0
+ens_vote_logit_all4,Soft voting (log-odds): CatBoost + LightGBM + XGBoost + RF,without,stage B + engineered,0.8155278721530137,0.20939226519337018,0
+ens_stack_cat_lgbm_xgb,Stacking (logistic regression on log-odds): CatBoost + LightGBM + XGBoost,without,stage B + engineered,0.8118157795394488,0.20165745856353592,0
+ens_stack_all4,Stacking (logistic regression on log-odds): CatBoost + LightGBM + XGBoost + RF,without,stage B + engineered,0.8123820309550774,0.21712707182320443,0
+ens_vote_prob_cat_lgbm_xgb,Soft voting (probabilities): CatBoost + LightGBM + XGBoost,without,stage B + engineered,0.8155907889769725,0.20386740331491712,0
+ens_vote_logit_cat_lgbm_xgb,Soft voting (log-odds): CatBoost + LightGBM + XGBoost,without,stage B + engineered,0.8142066188498804,0.20662983425414364,0

@@ -1,0 +1,10 @@
+{
+  "rows": 101766,
+  "duplicate_encounter_id": 0,
+  "fully_identical_rows": 0,
+  "identical_rows_ignoring_encounter_id": 0,
+  "patients": 71518,
+  "patients_with_>1_encounter": 16773,
+  "encounters_of_repeat_patients": 47021,
+  "max_encounters_per_patient": 40
+}

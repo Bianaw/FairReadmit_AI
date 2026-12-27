@@ -1,0 +1,89 @@
+11:19:13 train 63,577 | val 15,894 | test 19,869 | val base rate 0.1139
+11:19:22 tune logreg         cfg  0  PR-AUC 0.2090 ± 0.0054  (4s)
+11:19:28 tune logreg         cfg  1  PR-AUC 0.2095 ± 0.0046  (6s)
+11:27:51 tune logreg         cfg  2  PR-AUC 0.2091 ± 0.0055  (503s)
+11:28:33 tune logreg         cfg  3  PR-AUC 0.2007 ± 0.0047  (42s)
+11:36:18 tune logreg         cfg  4  PR-AUC 0.2097 ± 0.0048  (465s)
+11:36:21 tune logreg         cfg  5  PR-AUC 0.2061 ± 0.0040  (2s)
+11:39:35 tune logreg         cfg  6  PR-AUC 0.2061 ± 0.0053  (195s)
+11:43:07 tune logreg         cfg  7  PR-AUC 0.2091 ± 0.0057  (212s)
+11:43:10 tune logreg         cfg  8  PR-AUC 0.2082 ± 0.0057  (3s)
+11:43:18 tune xgboost        cfg  0  PR-AUC 0.2168 ± 0.0052  (8s)
+11:43:25 tune xgboost        cfg  1  PR-AUC 0.2120 ± 0.0042  (7s)
+12:29:15 tune xgboost        cfg  2  PR-AUC 0.1993 ± 0.0022  (2750s)
+12:29:28 tune xgboost        cfg  3  PR-AUC 0.2114 ± 0.0037  (13s)
+12:29:45 tune xgboost        cfg  4  PR-AUC 0.2112 ± 0.0054  (17s)
+12:29:59 tune xgboost        cfg  5  PR-AUC 0.1859 ± 0.0019  (14s)
+12:30:13 tune xgboost        cfg  6  PR-AUC 0.2103 ± 0.0030  (14s)
+12:30:20 tune xgboost        cfg  7  PR-AUC 0.2151 ± 0.0051  (7s)
+12:30:29 tune xgboost        cfg  8  PR-AUC 0.2189 ± 0.0043  (9s)
+12:30:34 tune xgboost        cfg  9  PR-AUC 0.2157 ± 0.0028  (6s)
+12:30:43 tune xgboost        cfg 10  PR-AUC 0.2128 ± 0.0031  (9s)
+12:30:47 tune lightgbm       cfg  0  PR-AUC 0.2167 ± 0.0064  (4s)
+12:31:04 tune lightgbm       cfg  1  PR-AUC 0.1914 ± 0.0006  (17s)
+12:31:16 tune lightgbm       cfg  2  PR-AUC 0.2111 ± 0.0035  (12s)
+12:31:24 tune lightgbm       cfg  3  PR-AUC 0.2135 ± 0.0036  (8s)
+12:31:39 tune lightgbm       cfg  4  PR-AUC 0.1916 ± 0.0024  (15s)
+12:31:51 tune lightgbm       cfg  5  PR-AUC 0.2017 ± 0.0007  (11s)
+12:32:01 tune lightgbm       cfg  6  PR-AUC 0.2131 ± 0.0019  (11s)
+12:32:06 tune lightgbm       cfg  7  PR-AUC 0.2153 ± 0.0042  (5s)
+12:32:12 tune lightgbm       cfg  8  PR-AUC 0.2160 ± 0.0052  (6s)
+12:32:17 tune lightgbm       cfg  9  PR-AUC 0.2161 ± 0.0025  (6s)
+12:34:42 tune catboost       cfg  0  PR-AUC 0.2227 ± 0.0045  (145s)
+12:36:35 tune catboost       cfg  1  PR-AUC 0.2208 ± 0.0042  (113s)
+12:40:51 tune catboost       cfg  2  PR-AUC 0.2097 ± 0.0033  (256s)
+12:43:41 tune catboost       cfg  3  PR-AUC 0.2239 ± 0.0056  (170s)
+12:47:09 tune catboost       cfg  4  PR-AUC 0.2184 ± 0.0043  (208s)
+12:49:45 tune random_forest  cfg  0  PR-AUC 0.2144 ± 0.0035  (156s)
+12:51:51 tune random_forest  cfg  1  PR-AUC 0.2134 ± 0.0030  (126s)
+12:58:44 tune random_forest  cfg  2  PR-AUC 0.2105 ± 0.0036  (414s)
+13:02:26 tune random_forest  cfg  3  PR-AUC 0.2152 ± 0.0045  (222s)
+13:06:47 tune random_forest  cfg  4  PR-AUC 0.2003 ± 0.0010  (260s)
+13:08:51 tune random_forest  cfg  5  PR-AUC 0.2137 ± 0.0030  (125s)
+13:11:45 tune extra_trees    cfg  0  PR-AUC 0.2188 ± 0.0063  (173s)
+13:14:17 tune extra_trees    cfg  1  PR-AUC 0.2146 ± 0.0047  (152s)
+13:22:30 tune extra_trees    cfg  2  PR-AUC 0.2131 ± 0.0060  (493s)
+13:25:56 tune extra_trees    cfg  3  PR-AUC 0.2215 ± 0.0064  (206s)
+13:30:00 tune extra_trees    cfg  4  PR-AUC 0.2112 ± 0.0041  (244s)
+13:31:57 tune extra_trees    cfg  5  PR-AUC 0.2161 ± 0.0052  (117s)
+13:31:57 tuned: {"catboost": {"iterations": 500, "depth": 5, "learning_rate": 0.05, "l2_leaf_reg": 16.02486891017624, "scale_pos_weight": 2.7895077686144236}, "extra_trees": {"n_estimators": 500, "max_depth": 12, "min_samples_leaf": 5, "max_features": 0.35, "class_weight": null}, "xgboost": {"n_estimators": 400, "max_depth": 6, "learning_rate": 0.02, "min_child_weight": 5.0, "subsample": 0.9329039205580805, "colsample_bytree": 0.902382178748401, "reg_lambda": 0.930456228854914, "reg_alpha": 1.0, "scale_pos_weight": 1.0}, "lightgbm": {"n_estimators": 300, "learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 50, "subsample": 0.943439167964553, "subsample_freq": 1, "colsample_bytree": 0.8486840145296819, "reg_lambda": 0.1719663089359835, "cat_smooth": 30.0, "scale_pos_weight": 7.781353591160221}, "random_forest": {"n_estimators": 500, "max_depth": 12, "min_samples_leaf": 5, "max_features": 0.35, "class_weight": null}, "logreg": {"C": 1.1080485964481503, "class_weight": "balanced", "l1_ratio": 1.0}}
+13:31:58 val dummy_most_frequent                    ROC 0.5000 PR 0.1139 acc@0.5 0.886  acc@rec70 0.886
+13:31:59 val dummy_stratified                       ROC 0.5015 PR 0.1142 acc@0.5 0.800  acc@rec70 0.800
+13:32:01 val logreg_stageB_with                     ROC 0.6616 PR 0.2251 acc@0.5 0.888  acc@rec70 0.545
+13:32:04 val xgboost_stageB_with                    ROC 0.6729 PR 0.2317 acc@0.5 0.887  acc@rec70 0.554
+13:37:47 val logreg_tuned_with_base                 ROC 0.6632 PR 0.2256 acc@0.5 0.669  acc@rec70 0.536
+13:43:58 val logreg_tuned_with_fe                   ROC 0.6655 PR 0.2267 acc@0.5 0.673  acc@rec70 0.550
+13:44:02 val xgboost_tuned_with_base                ROC 0.6745 PR 0.2333 acc@0.5 0.887  acc@rec70 0.537
+13:44:06 val xgboost_tuned_with_fe                  ROC 0.6798 PR 0.2387 acc@0.5 0.887  acc@rec70 0.543
+13:44:08 val lightgbm_tuned_with_base               ROC 0.6660 PR 0.2239 acc@0.5 0.682  acc@rec70 0.546
+13:44:10 val lightgbm_tuned_with_fe                 ROC 0.6734 PR 0.2287 acc@0.5 0.687  acc@rec70 0.562
+13:45:33 val catboost_tuned_with_base               ROC 0.6744 PR 0.2372 acc@0.5 0.876  acc@rec70 0.555
+13:46:57 val catboost_tuned_with_fe                 ROC 0.6786 PR 0.2354 acc@0.5 0.876  acc@rec70 0.562
+13:48:55 val random_forest_tuned_with_base          ROC 0.6713 PR 0.2269 acc@0.5 0.886  acc@rec70 0.557
+13:51:13 val random_forest_tuned_with_fe            ROC 0.6750 PR 0.2288 acc@0.5 0.886  acc@rec70 0.543
+13:53:16 val extra_trees_tuned_with_base            ROC 0.6730 PR 0.2254 acc@0.5 0.886  acc@rec70 0.534
+13:55:24 val extra_trees_tuned_with_fe              ROC 0.6765 PR 0.2281 acc@0.5 0.886  acc@rec70 0.553
+13:55:26 val logreg_stageB_without                  ROC 0.6626 PR 0.2247 acc@0.5 0.888  acc@rec70 0.548
+13:55:30 val xgboost_stageB_without                 ROC 0.6721 PR 0.2294 acc@0.5 0.887  acc@rec70 0.550
+14:00:51 val logreg_tuned_without_base              ROC 0.6648 PR 0.2250 acc@0.5 0.669  acc@rec70 0.552
+14:06:39 val logreg_tuned_without_fe                ROC 0.6672 PR 0.2261 acc@0.5 0.672  acc@rec70 0.566
+14:06:43 val xgboost_tuned_without_base             ROC 0.6729 PR 0.2317 acc@0.5 0.887  acc@rec70 0.536
+14:06:47 val xgboost_tuned_without_fe               ROC 0.6784 PR 0.2336 acc@0.5 0.887  acc@rec70 0.571
+14:06:48 val lightgbm_tuned_without_base            ROC 0.6665 PR 0.2284 acc@0.5 0.680  acc@rec70 0.555
+14:06:50 val lightgbm_tuned_without_fe              ROC 0.6721 PR 0.2274 acc@0.5 0.686  acc@rec70 0.566
+14:08:08 val catboost_tuned_without_base            ROC 0.6748 PR 0.2361 acc@0.5 0.876  acc@rec70 0.554
+14:09:33 val catboost_tuned_without_fe              ROC 0.6782 PR 0.2365 acc@0.5 0.876  acc@rec70 0.565
+14:11:12 val random_forest_tuned_without_base       ROC 0.6716 PR 0.2261 acc@0.5 0.886  acc@rec70 0.561
+14:13:08 val random_forest_tuned_without_fe         ROC 0.6743 PR 0.2271 acc@0.5 0.886  acc@rec70 0.545
+14:14:53 val extra_trees_tuned_without_base         ROC 0.6736 PR 0.2248 acc@0.5 0.886  acc@rec70 0.537
+14:16:46 val extra_trees_tuned_without_fe           ROC 0.6767 PR 0.2271 acc@0.5 0.886  acc@rec70 0.552
+14:16:49 val lightgbm_tuned_without_fe_onehot       ROC 0.6731 PR 0.2326 acc@0.5 0.682  acc@rec70 0.559
+14:16:51 val lightgbm_tuned_without_fe_target       ROC 0.6663 PR 0.2219 acc@0.5 0.681  acc@rec70 0.548
+14:16:55 val xgboost_tuned_without_fe_target        ROC 0.6713 PR 0.2255 acc@0.5 0.886  acc@rec70 0.558
+14:17:04 val catboost_tuned_without_fe_onehot       ROC 0.6807 PR 0.2308 acc@0.5 0.876  acc@rec70 0.571
+14:17:04 stage-B reference PR-AUC 0.2294 vs saved 0.2280 -> reproduced=False
+14:17:08 val xgboost_tuned_with_fe_top10            PR 0.2244
+14:17:11 val xgboost_tuned_with_fe_top15            PR 0.2306
+14:17:14 val xgboost_tuned_with_fe_top20            PR 0.2387
+14:17:18 val xgboost_tuned_with_fe_top30            PR 0.2382
+14:17:18 new base: catboost_tuned_without_fe PR 0.2365 (ref 0.2294) improved=True

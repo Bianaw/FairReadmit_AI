@@ -1,0 +1,17 @@
+{
+  "model": "XGBoost",
+  "protected_attributes": "without",
+  "threshold_rule": "clinical",
+  "threshold": 0.095,
+  "validation_pr_auc": 0.22801969184089563,
+  "validation_roc_auc": 0.6731113123939866,
+  "validation_recall": 0.7154696132596685,
+  "validation_FPR": 0.46733882419767114,
+  "validation_worst_EO_stable": 0.26324377544999006,
+  "candidates_tied_on_pr_auc": [
+    "XGBoost / with",
+    "XGBoost / without"
+  ],
+  "rule": "max validation PR-AUC; ties (within 0.005) broken by lowest worst-case EO difference",
+  "data_used": "train (fit) + validation (threshold and selection); test not used"
+}

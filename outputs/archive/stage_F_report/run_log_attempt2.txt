@@ -1,0 +1,17 @@
+17:03:39 train 63,577 | val 15,894 | test 19,869 | val base rate 0.1139
+17:03:45 tuned: {"catboost": {"iterations": 500, "depth": 5, "learning_rate": 0.05, "l2_leaf_reg": 16.02486891017624, "scale_pos_weight": 2.7895077686144236}, "extra_trees": {"n_estimators": 500, "max_depth": 12, "min_samples_leaf": 5, "max_features": 0.35, "class_weight": null}, "xgboost": {"n_estimators": 400, "max_depth": 6, "learning_rate": 0.02, "min_child_weight": 5.0, "subsample": 0.9329039205580805, "colsample_bytree": 0.902382178748401, "reg_lambda": 0.930456228854914, "reg_alpha": 1.0, "scale_pos_weight": 1.0}, "lightgbm": {"n_estimators": 300, "learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 50, "subsample": 0.943439167964553, "subsample_freq": 1, "colsample_bytree": 0.8486840145296819, "reg_lambda": 0.1719663089359835, "cat_smooth": 30.0, "scale_pos_weight": 7.781353591160221}, "random_forest": {"n_estimators": 500, "max_depth": 12, "min_samples_leaf": 5, "max_features": 0.35, "class_weight": null}, "logreg": {"C": 1.1080485964481503, "class_weight": "balanced", "l1_ratio": 1.0}}
+17:03:45 val dummy_most_frequent                    ROC 0.5000 PR 0.1139 acc@0.5 0.886  acc@rec70 0.886
+17:03:45 val dummy_stratified                       ROC 0.5015 PR 0.1142 acc@0.5 0.800  acc@rec70 0.800
+17:03:45 cache logreg_stageB_with: does not match the current code -> refit
+17:03:47 val logreg_stageB_with                     ROC 0.6616 PR 0.2251 acc@0.5 0.888  acc@rec70 0.545
+17:03:47 cache xgboost_stageB_with: does not match the current code -> refit
+17:03:50 val xgboost_stageB_with                    ROC 0.6750 PR 0.2303 acc@0.5 0.887  acc@rec70 0.555
+17:03:51 val logreg_tuned_with_base                 ROC 0.6632 PR 0.2256 acc@0.5 0.669  acc@rec70 0.536
+17:03:51 val logreg_tuned_with_fe                   ROC 0.6655 PR 0.2267 acc@0.5 0.673  acc@rec70 0.550
+17:03:51 cache xgboost_tuned_with_base: does not match the current code -> refit
+17:03:54 val xgboost_tuned_with_base                ROC 0.6745 PR 0.2333 acc@0.5 0.887  acc@rec70 0.537
+17:03:54 cache xgboost_tuned_with_fe: does not match the current code -> refit
+17:03:58 val xgboost_tuned_with_fe                  ROC 0.6798 PR 0.2387 acc@0.5 0.887  acc@rec70 0.543
+17:03:59 val lightgbm_tuned_with_base               ROC 0.6660 PR 0.2239 acc@0.5 0.682  acc@rec70 0.546
+17:03:59 val lightgbm_tuned_with_fe                 ROC 0.6734 PR 0.2287 acc@0.5 0.687  acc@rec70 0.562
+17:04:00 val catboost_tuned_with_base               ROC 0.6744 PR 0.2372 acc@0.5 0.876  acc@rec70 0.555

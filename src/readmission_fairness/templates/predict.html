@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% set page_title = "Patient Prediction" %}
+{% set page_desc = "Enter one hospital encounter in four steps, review it, and get the model's score, the age-group decision and an explanation." %}
+{% block crumbs %}<i data-lucide="chevron-right"></i><span>Patient Prediction</span>{% endblock %}
+
+{% macro field(f) -%}
+<div class="field {{ 'invalid' if f in errors }}" data-field="{{ f }}">
+  <label for="f-{{ f }}">{{ field_label(f) }}
+    {% if f in numeric %}<span class="range-hint">{{ ranges[f][0] }}–{{ ranges[f][1] }}</span>{% endif %}
+  </label>
+  {% if f in numeric %}
+  <div class="input-wrap">
+    <input type="number" inputmode="numeric" step="1" min="{{ ranges[f][0] }}" max="{{ ranges[f][1] }}"
+           id="f-{{ f }}" name="{{ f }}" value="{{ values.get(f, '') }}" placeholder="Enter {{ ranges[f][0] }}–{{ ranges[f][1] }}"
+           aria-describedby="h-{{ f }} e-{{ f }}">
+    {% if units.get(f) %}<span class="unit">{{ units[f] }}</span>{% endif %}
+  </div>
+  {% else %}
+  <select id="f-{{ f }}" name="{{ f }}" aria-describedby="h-{{ f }} e-{{ f }}" class="{{ 'placeholder' if not values.get(f) }}">
+    <option value="" {{ 'selected' if not values.get(f) }} disabled>Select…</option>
+    {% for v in choices(f) %}
+    <option value="{{ v }}" {{ 'selected' if values.get(f, '')|string == v }}>{{ value_label(f, v) }}{% if f == 'age' %} (group {{ age_map[v]|group }}){% endif %}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  <div class="hint" id="h-{{ f }}">{{ field_help.get(f, '') }}</div>
+  <div class="err-msg" id="e-{{ f }}" role="alert"><i data-lucide="circle-alert" class="icon-sm"></i><span>{{ errors.get(f, '') }}</span></div>
+</div>
+{%- endmacro %}
+
+{% block content %}
+<div class="alert teal" id="sampleBanner" {% if not sample %}hidden{% endif %}>
+  <i data-lucide="flask-conical"></i>
+  <div><strong id="sampleTitle">{{ schema.samples[sample].title if sample else '' }} loaded – synthetic demonstration data.</strong>
+  <span id="sampleSummary">{{ schema.samples[sample].summary if sample else '' }}</span>
+  Every value below was filled in from this demo record and can be reviewed or changed. The result is computed by the model when you press Predict; it is not stored in advance.</div>
+</div>
+
+{% if errors %}
+<div class="alert bad mt-1" role="alert" id="serverErrors">
+  <i data-lucide="circle-alert"></i>
+  <div><strong>{{ errors|length }} field{{ 's' if errors|length != 1 }} need{{ 's' if errors|length == 1 }} attention.</strong> The server rejected the input; the fields are marked below.</div>
+</div>
+{% endif %}
+
+<section class="card mt-2" id="wizard">
+  <div class="stepper" role="tablist" aria-label="Form steps">
+    {% for s in steps %}
+    <button type="button" class="step-btn" data-goto="{{ loop.index0 }}" role="tab">
+      <span class="step-dot"><span class="n">{{ loop.index }}</span></span>
+      <span class="step-txt"><span>Step {{ loop.index }}</span><b>{{ s.title }}</b></span>
+    </button>
+    {% endfor %}
+    <button type="button" class="step-btn" data-goto="{{ steps|length }}" role="tab">
+      <span class="step-dot"><i data-lucide="clipboard-check"></i></span>
+      <span class="step-txt"><span>Final</span><b>Review &amp; Predict</b></span>
+    </button>
+  </div>
+  <div class="progress" aria-hidden="true"><div id="progressBar" style="width:20%"></div></div>
+  <div class="progress-meta"><span id="progressText">Step 1 of {{ steps|length + 1 }}</span><span id="completeText"></span></div>
+</section>
+
+<form method="post" action="{{ url_for('predict_submit') }}" id="predictForm" novalidate class="card mt-2">
+  <input type="hidden" name="_sample" id="sampleField" value="{{ sample or '' }}">
+
+  {% for s in steps %}
+  <section class="step-panel {{ 'active' if loop.first }}" data-step="{{ loop.index0 }}" aria-label="{{ s.title }}">
+    <div class="step-head">
+      <span class="card-icon"><i data-lucide="{{ s.icon }}"></i></span>
+      <div><h2>Step {{ loop.index }} – {{ s.title }}</h2><p class="muted small mt-0" style="margin:2px 0 0">{{ s.description }}</p></div>
+    </div>
+
+    {% if s.id == 'patient' %}
+    <div class="alert info" style="margin-bottom:16px">
+      <i data-lucide="shield-check"></i>
+      <div>Race and gender are <strong>not</strong> asked: they are not inputs of the final model. {% if 'age' in s.fields %}Age is not a model input either; it only selects the decision threshold of the patient's age group.{% else %}Age is not asked either: the final model uses one decision threshold for every patient.{% endif %}</div>
+    </div>
+    {% endif %}
+
+    {% if s.id != 'medication' %}
+    <div class="fields">{% for f in s.fields %}{{ field(f) }}{% endfor %}</div>
+    {% else %}
+    <div class="fields">{{ field('diabetesMed') }}{{ field('change') }}</div>
+
+    <h3 class="mt-3" style="margin-bottom:4px">Medications ({{ med_classes|map(attribute=1)|map('length')|sum }})</h3>
+    <p class="muted small">Choose a status for every medication. Nothing is pre-selected: use the button to mark the ones you have not set as <em>Not prescribed</em>.</p>
+    <div class="med-tools">
+      <label class="search"><i data-lucide="search"></i><span class="sr-only">Search medications</span>
+        <input type="search" id="medSearch" placeholder="Search medications…" autocomplete="off"></label>
+      <button type="button" class="btn btn-outline btn-sm" id="medFillNo"><i data-lucide="list-checks"></i>Mark unanswered as Not prescribed</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="medExpand"><i data-lucide="chevrons-up-down"></i>Expand all</button>
+      <span class="count-badge" id="medCount"></span>
+    </div>
+    {% for cls, meds in med_classes %}
+    <details class="acc" data-class="{{ cls }}" {{ 'open' if loop.first }}>
+      <summary><span class="card-icon" style="width:28px;height:28px;border-radius:8px"><i data-lucide="pill" class="icon-sm"></i></span>
+        {{ cls }} <span class="count-badge" data-class-count>{{ meds|length }}</span><i data-lucide="chevron-down" class="chev"></i></summary>
+      <div class="acc-body">
+        {% for m in meds %}
+        <div class="med-row {{ 'invalid' if m in errors }}" data-med="{{ m }}" data-field="{{ m }}">
+          <div class="med-name">{{ field_label(m) }}<small class="med-err" role="alert" {% if m not in errors %}hidden{% endif %}>{{ errors.get(m, 'Select a status') }}</small></div>
+          <div class="radio-seg" role="radiogroup" aria-label="{{ field_label(m) }}">
+            {% for v in choices(m) %}
+            <label><input type="radio" name="{{ m }}" value="{{ v }}" {{ 'checked' if values.get(m, '')|string == v }}><span class="v-{{ v }}">{{ value_label(m, v) }}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+    {% endfor %}
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  <section class="step-panel" data-step="{{ steps|length }}" aria-label="Review">
+    <div class="step-head">
+      <span class="card-icon"><i data-lucide="clipboard-check"></i></span>
+      <div><h2>Review &amp; Predict</h2><p class="muted small" style="margin:2px 0 0">Check the values before they are sent to the model. Use “Edit” to return to a step.</p></div>
+    </div>
+    <div class="review-grid" id="reviewGrid"><p class="muted small">Enable JavaScript to see the summary. The server still validates every field.</p></div>
+    <div class="alert warn mt-2">
+      <i data-lucide="triangle-alert"></i>
+      <div>The output is a model score and a decision rule from a research prototype. It is <strong>not a diagnosis</strong>, not a treatment recommendation and not a promise that the patient will or will not be readmitted.</div>
+    </div>
+    <div class="row mt-2" style="justify-content:flex-end">
+      <button type="submit" class="btn btn-primary" id="submitBtn"><i data-lucide="sparkles"></i>Run Prediction</button>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <div class="row">
+      <button type="button" class="btn btn-ghost" id="resetBtn"><i data-lucide="rotate-ccw"></i>Reset Form</button>
+      <div class="dropdown">
+        <button type="button" class="btn btn-outline" id="sampleBtn" aria-haspopup="true" aria-expanded="false"><i data-lucide="user-round-search"></i>Load Sample Patient<i data-lucide="chevron-down" class="icon-sm"></i></button>
+        <div class="dropdown-menu" id="sampleMenu" hidden>
+          {% for key, s in schema.samples.items() %}
+          <button type="button" data-sample="{{ key }}"><b>{{ s.title }}</b><span>{{ s.summary }}</span></button>
+          {% endfor %}
+          <div class="tiny muted" style="padding:6px 12px 4px">Synthetic records for demonstration only — not real patients.</div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-outline" id="prevBtn"><i data-lucide="arrow-left"></i>Previous Step</button>
+      <button type="button" class="btn btn-dark" id="nextBtn">Next Step<i data-lucide="arrow-right"></i></button>
+      <button type="button" class="btn btn-primary" id="reviewBtn"><i data-lucide="clipboard-check"></i>Review &amp; Predict</button>
+    </div>
+  </div>
+</form>
+
+<script id="form-schema" type="application/json">{{ schema|tojson }}</script>
+<script id="server-errors" type="application/json">{{ errors|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/predict.js') }}"></script>{% endblock %}

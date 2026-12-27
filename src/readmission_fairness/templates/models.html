@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import caption, category_badge %}
+{% set page_title = "Model Comparison" %}
+{% set page_desc = "What we tested, what we chose, why we chose it, and what the final model achieves." %}
+{% block crumbs %}<i data-lucide="chevron-right"></i><span>Model Comparison</span>{% endblock %}
+
+{% macro p(v, d=1) %}{{ '–' if v is none else v|pct(d) }}{% endmacro %}
+{% macro n(v, d=3) %}{{ '–' if v is none else v|num(d) }}{% endmacro %}
+
+{% macro confusion(title, m) %}
+      <div class="table-wrap"><table class="tbl compact cm-table">
+        <thead><tr><th>{{ title }}</th><th class="num">Flagged</th><th class="num">Not flagged</th></tr></thead>
+        <tbody>
+          <tr><td>Readmitted</td><td class="num"><b>{{ m.TP|num(0) }}</b> <span class="tiny muted">TP</span></td><td class="num cm-err"><b>{{ m.FN|num(0) }}</b> <span class="tiny muted">FN</span></td></tr>
+          <tr><td>Not readmitted</td><td class="num cm-err"><b>{{ m.FP|num(0) }}</b> <span class="tiny muted">FP</span></td><td class="num"><b>{{ m.TN|num(0) }}</b> <span class="tiny muted">TN</span></td></tr>
+        </tbody></table></div>{% endmacro %}
+{# EO of the final and the base model: an extra digit when both round to the same value #}
+{% macro near(a, b) %}{% if a is not none and b is not none and a != b and n(a) == n(b) %}1{% endif %}{% endmacro %}
+
+{% block content %}
+{% set fm = data.final %}{% set crit = data.criteria %}{% set ms = data.search %}
+{% set ov = data.overview %}{% set k = data.kpis %}{% set sb = ov.stage_b %}{% set cv = data.stability %}
+{% macro limit(q) %}{{ q.sign }} {{ p(q.limit, 0) if q.kind == 'pct' else n(q.limit, 2) }}{% endmacro %}
+{% macro verdict(q) %}{% if q.met is none %}–{% else %}<span class="badge {{ 'ok' if q.met else 'bad' }}"><i data-lucide="{{ 'check' if q.met else 'x' }}"></i>{{ 'Met' if q.met else 'Not met' }}</span>{% endif %}{% endmacro %}
+
+{# ================================================================ 1. SELECTED FINAL MODEL #}
+{% if fm %}
+<section class="card mc-final" id="finalModel">
+  <div class="card-head">
+    <div>
+      <div class="mc-eyebrow"><span class="mc-num">1</span>Selected Final Model</div>
+      <h2 class="mc-title">{{ fm.model_type.split(' (')[0] }} + Group Threshold Adjustment (Age)</h2>
+      <p>Tuned {{ fm.model_type.split(' (')[0] }} (stage B) with a separate decision threshold for each age group (stage C, post-processing).
+        Race, gender and age are not model inputs.</p>
+    </div>
+    <div class="row"><span class="badge dark"><i data-lucide="badge-check"></i>Used in this app</span>
+      {{ category_badge('post', fm.category) }}</div>
+  </div>
+
+  <div class="grid g-4">
+    {% set cards = [
+      ("Accuracy", "target", p(fm.validation.accuracy), p(fm.test.accuracy), "Share of correct decisions"),
+      ("Equalized Odds Gap", "scale", n(fm.validation.worst_EO_stable), n(fm.test.worst_EO_stable), "Worst case over age, race and gender (lower is fairer)"),
+      ("Balanced Accuracy", "gauge", n(fm.validation.balanced_accuracy), n(fm.test.balanced_accuracy), "Mean of recall and specificity (Dummy: 0.500)"),
+      ("Recall", "search-check", p(fm.validation.recall_TPR), p(fm.test.recall_TPR), "Share of readmissions flagged (no minimum set)"),
+    ] %}
+    {% for label, icon, v, t, sub in cards %}
+    <div class="mc-kpi">
+      <div class="kpi-top"><span class="kpi-label">{{ label }}</span><span class="card-icon"><i data-lucide="{{ icon }}"></i></span></div>
+      <div class="mc-vals"><div><small>Validation</small><b>{{ v }}</b></div><div><small>Test</small><b>{{ t }}</b></div></div>
+      <div class="kpi-sub">{{ sub }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="table-wrap mt-2"><table class="tbl compact" id="requirementsTable">
+    <thead><tr><th>Project requirement</th><th class="num">Limit</th><th class="num">Validation</th><th></th><th class="num">Test</th><th></th></tr></thead>
+    <tbody>{% for q in fm.requirements.validation %}{% set u = fm.requirements.test[loop.index0] %}
+      <tr><td><b>{{ q.label }}</b></td><td class="num">{{ limit(q) }}</td>
+        <td class="num">{{ p(q.value) if q.kind == 'pct' else n(q.value) }}</td><td>{{ verdict(q) }}</td>
+        <td class="num">{{ p(u.value) if u.kind == 'pct' else n(u.value) }}</td><td>{{ verdict(u) }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+
+  {% if fm.requirements_note %}<div class="alert warn mt-2" id="requirementsNote"><i data-lucide="triangle-alert"></i><div><strong>{{ fm.requirements_note }}</strong> The model and thresholds were not changed after seeing this.</div></div>{% endif %}
+
+  <div class="mc-why mt-2">
+    <i data-lucide="lightbulb"></i>
+    <div><strong>Why this model?</strong> On validation it is the most accurate option that meets all three requirements with a safety margin
+      (balanced accuracy ≥ {{ n(crit.select_min_balanced_accuracy, 2) }}, Equalized Odds gap ≤ {{ n(crit.select_max_eo, 2) }}).
+      A slightly more accurate setting exists, but it sits exactly on the balanced-accuracy limit, so it would often miss it on new patients.</div>
+  </div>
+  <p class="tiny muted mt-1"><i data-lucide="lock-keyhole" class="mc-inline-icon"></i> Validation = data used to choose the model and its thresholds. Test = held-out data, not used for any choice.
+    Test results of earlier project versions had already been viewed, so test figures are exploratory.</p>
+</section>
+{% else %}<div class="na-box">Not available: selected_final_model.json missing.</div>{% endif %}
+
+{# ================================================================ 2. STAGE B #}
+<section class="card mt-3" id="stageB">
+  <div class="card-head">
+    <div>
+      <div class="mc-eyebrow"><span class="mc-num">2</span>Stage B</div>
+      <h2 class="mc-title">Base Model Comparison</h2>
+      <p>Best variant of every algorithm tested{% if sb %} ({{ sb.n_candidates }} configurations in total){% endif %}, with one threshold for everyone and with a threshold per age group.</p>
+    </div>
+    <span class="badge teal"><i data-lucide="database"></i>Validation set</span>
+  </div>
+  {% if ov.algorithms %}
+  <div class="table-wrap"><table class="tbl compact" id="stageBTable">
+    <thead><tr><th rowspan="2">Algorithm</th><th rowspan="2">Best variant</th><th rowspan="2" class="num">Variants</th><th colspan="3" class="num">One threshold</th><th colspan="4" class="num">Threshold per age group</th></tr>
+      <tr><th class="num">Accuracy</th><th class="num">Bal. Acc.</th><th class="num" title="Worst-case Equalized Odds gap, stable groups (lower is fairer)">EO gap ↓</th><th class="num">Accuracy</th><th class="num">Bal. Acc.</th><th class="num" title="Worst-case Equalized Odds gap, stable groups (lower is fairer)">EO gap ↓</th><th class="num">Recall</th></tr></thead>
+    <tbody>{% for a in ov.algorithms %}
+      <tr class="{{ 'highlight' if a.selected }}"><td><b>{{ a.algorithm }}</b>{% if a.selected %} <span class="badge dark"><i data-lucide="badge-check"></i>Selected</span>{% endif %}</td>
+        <td class="tiny">{{ a.model }}</td><td class="num">{{ a.n_variants }}</td>
+        <td class="num">{{ p(a.accuracy, 2) }}</td><td class="num">{{ n(a.balanced_accuracy) }}</td><td class="num">{{ n(a.worst_EO) }}</td>
+        {% if a.age %}<td class="num{{ ' best' if a.selected }}">{{ p(a.age.accuracy, 2) }}</td><td class="num">{{ n(a.age.balanced_accuracy) }}</td><td class="num">{{ n(a.age.worst_EO) }}</td><td class="num">{{ p(a.age.recall) }}</td>
+        {% else %}<td colspan="4" class="tiny muted">No thresholds meet the criteria</td>{% endif %}</tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {{ caption("Only models without protected attributes as inputs can be selected. Every threshold gives the highest validation accuracy with balanced accuracy ≥ " ~ n(crit.select_min_balanced_accuracy, 2) ~ "; the age-group thresholds must also keep the gap ≤ " ~ n(crit.select_max_eo, 2) ~ ".") }}
+  {% if sb and sb.selected and sb.runner_up %}
+  <div class="mc-why mt-2">
+    <i data-lucide="lightbulb"></i>
+    <div><strong>Why {{ ms.selected.model.split(' (')[0] }}?</strong> The model and its age-group thresholds were chosen together, and this pair is the most accurate ({{ p(sb.selected.accuracy, 2) }}).
+      The lead is small: the runner-up, {{ sb.runner_up.model }}, reaches {{ p(sb.runner_up.age_accuracy, 2) }}. With one threshold for everyone,
+      {{ sb.one_threshold.model }} is the most accurate ({{ p(sb.one_threshold.accuracy, 2) }} vs. {{ p(sb.selected_one_threshold, 2) }}), but its fairness gap is {{ n(sb.one_threshold.worst_EO_stable) }}.</div>
+  </div>
+  {% endif %}
+  {% set lr = data.learning_rates %}
+  <details class="acc mt-2" id="learningRates">
+    <summary><span class="card-icon"><i data-lucide="gauge"></i></span><span>Learning Rate Experiments{% if lr %} <span class="acc-sub">· {{ lr.n }} configurations of three algorithms</span>{% endif %}</span><i data-lucide="chevron-down" class="chev"></i></summary>
+    <div class="acc-inner">
+    {% if lr %}
+      <p class="small muted" style="margin:0 0 10px">Learning rates tried in the stage B random search. Each configuration was scored by 3-fold cross-validation inside the training data, with patients kept in one fold and without race, gender or age as inputs. The setting with the highest PR-AUC was chosen for each algorithm.</p>
+      <div class="table-wrap"><table class="tbl compact" id="learningRateTable">
+        <thead><tr><th rowspan="2">Model</th><th rowspan="2" class="num">Learning rate</th><th rowspan="2" class="num">Configurations</th><th colspan="3" class="num">Cross-validation on training data</th><th colspan="4" class="num">Validation set, one threshold</th></tr>
+          <tr><th class="num">Best PR-AUC</th><th class="num">Lowest PR-AUC</th><th class="num" title="ROC-AUC of the configuration with the best PR-AUC">ROC-AUC</th><th class="num">Accuracy</th><th class="num">Recall</th><th class="num">Bal. Acc.</th><th class="num" title="Worst-case Equalized Odds gap, stable groups (lower is fairer)">EO gap ↓</th></tr></thead>
+        <tbody>{% for r in lr.rows %}{% set v = r.validation %}
+          <tr class="{{ 'highlight' if r.final }}"><td><b>{{ r.model }}</b>{% if r.chosen %} <span class="badge {{ 'dark' if r.final else 'ok' }}"><i data-lucide="{{ 'badge-check' if r.final else 'check' }}"></i>{{ 'Final model' if r.final else 'Chosen value' }}</span>{% endif %}</td>
+            <td class="num">{{ r.rate }}</td><td class="num">{{ r.n }}</td>
+            <td class="num">{{ n(r.pr_auc, 4) }} <span class="tiny muted">± {{ n(r.pr_auc_std, 4) }}</span></td><td class="num">{{ n(r.pr_auc_low, 4) if r.n > 1 else '–' }}</td><td class="num">{{ n(r.roc_auc) }}</td>
+            {% if v %}<td class="num">{{ p(v.accuracy, 2) }}</td><td class="num">{{ p(v.recall_TPR) }}</td><td class="num">{{ n(v.balanced_accuracy) }}</td><td class="num">{{ n(v.worst_EO_stable) }}</td>
+            {% else %}<td colspan="4" class="tiny muted">Not measured</td>{% endif %}</tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {{ caption("Tree depth, number of trees, class weight and other settings changed together with the learning rate, so differences between rows are not the effect of the learning rate alone. Fairness was not measured during the search; validation results exist only for the chosen settings, shown here with the engineered features and before any age-group thresholds. ± is the standard deviation over the three folds. One XGBoost configuration at 0.05 is the project's default setting, which is the XGBoost variant shown in the table above.") }}
+    {% else %}<div class="na-box">Not available: result files of the stage B search are missing.</div>{% endif %}
+    </div>
+  </details>
+  {% else %}<div class="na-box">Not available: stage B model-search files missing (run scripts/02_baseline.py).</div>{% endif %}
+</section>
+
+{# ================================================================ 3. STAGE C #}
+<section class="card mt-3" id="stageC">
+  <div class="card-head">
+    <div>
+      <div class="mc-eyebrow"><span class="mc-num">3</span>Stage C</div>
+      <h2 class="mc-title">Bias Mitigation Comparison</h2>
+      <p>The {{ fm.model_type.split(' (')[0] if fm else "" }} base model without mitigation, compared with six bias-mitigation methods applied to the same model.</p>
+    </div>
+    <span class="badge teal"><i data-lucide="database"></i>Validation set</span>
+  </div>
+  {% set rows = data.comparison.validation %}
+  {% if rows %}
+  <div class="table-wrap"><table class="tbl compact" id="stageCTable">
+    <thead><tr><th>Method</th><th>Type</th><th class="num">Accuracy</th><th class="num">Recall</th><th class="num">Bal. Acc.</th><th class="num">Precision</th><th class="num">F1</th><th class="num" title="Worst-case Equalized Odds gap, stable groups (lower is fairer)">Equalized Odds ↓</th><th>Result on validation</th></tr></thead>
+    <tbody>{% for r in rows %}{% set m = r.metrics %}
+      <tr class="{{ 'highlight' if r.final_model }}"><td><b>{{ r.name }}</b></td><td>{{ category_badge(r.method, r.category) }}</td>
+        <td class="num">{{ p(m.accuracy) }}</td><td class="num">{{ p(m.recall_TPR) }}</td><td class="num">{{ n(m.balanced_accuracy) }}</td>
+        <td class="num">{{ p(m.precision) }}</td><td class="num">{{ n(m.f1) }}</td><td class="num{{ ' best' if r.final_model }}">{{ n(m.worst_EO_stable) }}</td>
+        <td class="tiny">{% if r.final_model %}<span class="badge dark"><i data-lucide="badge-check"></i>Selected</span>
+          {% elif r.eligible_on_validation %}<span class="badge ok">Meets requirements</span>
+          {% else %}<span class="badge bad">Not met</span> {{ r.criteria_not_met }}{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {{ caption("Requirements: accuracy ≥ " ~ p(crit.min_accuracy, 0) ~ ", balanced accuracy ≥ " ~ n(crit.min_balanced_accuracy, 2) ~ ", Equalized Odds gap ≤ " ~ n(crit.max_eo, 2) ~ ". For every method, the most accurate variant that meets them is shown; if none does, the closest one.") }}
+
+  <div class="mc-why mt-2">
+    <i data-lucide="lightbulb"></i>
+    <div><strong>Why Group Threshold Adjustment?</strong> {% set ok = rows|selectattr('eligible_on_validation')|list %}{% if ok|length == 1 %}It is the only option here that meets all three requirements on validation.{% else %}Of the {{ ok|length }} options that meet the requirements, it is the most accurate one that also keeps the safety margin.{% endif %}
+      As post-processing, it keeps the trained model unchanged and only sets a threshold per age group. The thresholds were tuned for fairness on this same validation data, which favours the method here; the other rows use one threshold tuned for accuracy.{% if data.single_threshold_feasible == false %} Even when tuned for fairness, no single threshold met the requirements for any of those rows.{% endif %}</div>
+  </div>
+  <details class="acc mt-2" id="methodParameters">
+    <summary><span class="card-icon"><i data-lucide="settings-2"></i></span><span>Parameters of every method</span><i data-lucide="chevron-down" class="chev"></i></summary>
+    <div class="acc-inner"><div class="table-wrap"><table class="tbl compact">
+      <thead><tr><th>Method</th><th>Configuration shown</th><th>Decision threshold</th></tr></thead>
+      <tbody>{% for r in rows %}<tr><td>{{ r.name }}</td><td class="small">{{ r.parameters or '–' }}</td><td class="small">{{ r.threshold_text }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if fm and fm.parameters %}<h3 class="mc-sub mt-2">Base model parameters (the same for every method)</h3>
+    <div class="table-wrap"><table class="tbl compact"><thead><tr><th>Parameter</th><th>Meaning</th><th class="num">Value</th></tr></thead>
+      <tbody>{% for q in fm.parameters %}<tr><td><code>{{ q.name }}</code></td><td class="small">{{ q.label }}</td><td class="num">{{ q.value if q.value is integer else q.value|round(3) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+    </div>
+  </details>
+  {% set px = data.experiments %}
+  <details class="acc mt-2" id="parameterExperiments">
+    <summary><span class="card-icon"><i data-lucide="flask-conical"></i></span><span>Parameter Experiments{% if px %} <span class="acc-sub">· {{ px.n }} configurations tested across six methods</span>{% endif %}</span><i data-lucide="chevron-down" class="chev"></i></summary>
+    <div class="acc-inner">
+    {% if px %}
+      <div class="controls" style="margin-bottom:12px">
+        <label class="tiny muted" for="pxMethod">Method</label>
+        <select id="pxMethod" style="width:auto;min-width:260px">{% for m in px.methods %}<option value="{{ m.approach }}" {{ 'selected' if loop.first }}>{{ m.name }}</option>{% endfor %}</select>
+        <span class="badge teal"><i data-lucide="database"></i>Validation set</span>
+      </div>
+      {% for m in px.methods %}
+      <div class="px-method" data-method="{{ m.approach }}" {{ 'hidden' if not loop.first }}>
+        <p class="small muted" style="margin:0 0 10px">{{ m.note }}</p>
+        <div class="table-wrap"><table class="tbl compact">
+          <thead><tr>{% for c in m.columns %}<th>{{ c }}</th>{% endfor %}<th>Decision threshold</th><th class="num">Accuracy</th><th class="num">Recall</th><th class="num">Precision</th><th class="num">F1</th><th class="num">Bal. Acc.</th><th class="num" title="Worst-case Equalized Odds gap, stable groups (lower is fairer)">EO gap ↓</th><th>Requirements</th></tr></thead>
+          <tbody>
+          {% for r in m.rows %}{% set v = r.metrics %}
+            <tr class="{{ 'highlight' if r.selected }}">{% for c in r.params %}<td class="small">{{ c }}{% if loop.first and r.selected %}<br><span class="badge dark"><i data-lucide="badge-check"></i>{{ 'Final model' if r.final else 'Chosen setting' }}</span>{% endif %}</td>{% endfor %}
+              <td class="tiny px-thr">{% for t in r.threshold_text.split(' · ') %}<div>{{ t }}</div>{% endfor %}</td>
+              <td class="num">{{ p(v.accuracy, 2) }}</td><td class="num">{{ p(v.recall_TPR) }}</td><td class="num">{{ p(v.precision) }}</td><td class="num">{{ n(v.f1) }}</td><td class="num">{{ n(v.balanced_accuracy) }}</td><td class="num">{{ n(v.worst_EO_stable) }}</td>
+              <td class="tiny">{% if r.missed %}<span class="badge bad"><i data-lucide="x"></i>Not met</span><div class="muted">{{ r.missed|join(', ') }}</div>{% else %}<span class="badge ok"><i data-lucide="check"></i>Met</span>{% endif %}</td></tr>
+          {% endfor %}
+          {% if px.baseline %}{% set v = px.baseline.metrics %}<tr class="dim"><td class="small" colspan="{{ m.columns|length }}">Base model, no mitigation (reference)</td><td class="tiny">{{ px.baseline.threshold_text }}</td>
+              <td class="num">{{ p(v.accuracy, 2) }}</td><td class="num">{{ p(v.recall_TPR) }}</td><td class="num">{{ p(v.precision) }}</td><td class="num">{{ n(v.f1) }}</td><td class="num">{{ n(v.balanced_accuracy) }}</td><td class="num">{{ n(v.worst_EO_stable) }}</td>
+              <td class="tiny">{% if px.baseline.missed %}<span class="badge bad"><i data-lucide="x"></i>Not met</span>{% else %}<span class="badge ok"><i data-lucide="check"></i>Met</span>{% endif %}</td></tr>{% endif %}
+          </tbody></table></div>
+        <h3 class="mc-sub mt-2">Confusion matrix of the chosen setting <span class="tiny muted">· {{ m.name }}, number of encounters</span></h3>
+        <div class="grid g-2">{% for title, c in [("Validation", m.confusion.validation), ("Test (reporting only)", m.confusion.test)] %}{% if c %}{{ confusion(title, c) }}{% endif %}{% endfor %}</div>
+      </div>
+      {% endfor %}
+      {{ caption("All rows use the locked CatBoost model or the same CatBoost settings refitted on treated data. This page only reads stored results, and no result of the earlier LightGBM version is included. Requirements: accuracy ≥ " ~ p(crit.min_accuracy, 0) ~ ", balanced accuracy ≥ " ~ n(crit.min_balanced_accuracy, 2) ~ ", Equalized Odds gap ≤ " ~ n(crit.max_eo, 2) ~ ", on validation. If no setting of a method meets them, the chosen one is the closest. Only chosen settings were evaluated on test.") }}
+    {% else %}<div class="na-box">Not available: result files of the parameter experiments are missing.</div>{% endif %}
+    </div>
+  </details>
+  <div class="mt-3">
+      <h3 style="margin-bottom:2px">Accuracy vs. fairness gap</h3>
+      <p class="tiny muted" style="margin:0 0 6px">Best corner: top-left (high accuracy, small gap). Dashed lines: the project requirements.</p>
+      <div class="chart-box" style="height:320px"><canvas id="tradeoffChart" role="img" aria-label="Accuracy against fairness gap for the base model and the six mitigation methods (validation)"></canvas></div>
+      <div class="legend mt-1"><span><i style="background:var(--series-final)"></i>Selected</span><span><i style="background:#475569"></i>Base model (no mitigation)</span><span><i style="background:#B8C4CE"></i>Other methods</span></div>
+  </div>
+  {% else %}<div class="na-box">Not available: mitigation_comparison_validation.csv missing.</div>{% endif %}
+</section>
+
+{# ================================================================ 4. FINAL MODEL RESULTS #}
+{% if fm %}
+<section class="card mt-3" id="finalResults">
+  <div class="card-head">
+    <div>
+      <div class="mc-eyebrow"><span class="mc-num">4</span>Results</div>
+      <h2 class="mc-title">Final Model Results</h2>
+      <p>All performance and fairness metrics of the final model, next to the base model and the Dummy.</p>
+    </div>
+    <div class="seg" id="resSplit" role="group" aria-label="Data split">
+      <button type="button" data-value="validation">Validation</button>
+      <button type="button" data-value="test" class="on">Test</button>
+    </div>
+  </div>
+
+  {% set perf = [("accuracy", "Accuracy", "pct"), ("balanced_accuracy", "Balanced accuracy", "num"), ("recall_TPR", "Recall (TPR)", "pct"),
+                 ("precision", "Precision", "pct"), ("f1", "F1-score", "num"), ("FPR", "False positive rate", "pct"),
+                 ("FNR", "False negative rate", "pct"), ("roc_auc", "ROC-AUC", "num"), ("pr_auc", "PR-AUC", "num")] %}
+  {% set attrs = [("age_group", "Age"), ("race", "Race"), ("gender", "Gender")] %}
+  {% for split in ["validation", "test"] %}
+  {% set f = fm[split] %}{% set b = data.baseline[split] %}{% set dm = ov.dummy[split] %}
+  <div class="mc-split" data-split="{{ split }}" {{ 'hidden' if split != 'test' }}>
+    <div class="grid g-2">
+      <div>
+        <h3 class="mc-sub">Performance <span class="tiny muted">· {{ split|capitalize }} set</span></h3>
+        <div class="table-wrap"><table class="tbl compact">
+          <thead><tr><th>Metric</th><th class="num">Final model</th><th class="num">Base model</th><th class="num">Dummy</th></tr></thead>
+          <tbody>{% for key, label, kind in perf %}
+            {% set fv = f[key] %}{% set bv = b.metrics[key] if b else none %}{% set dv = dm[key] if dm and key in dm else none %}
+            <tr><td>{{ label }}</td>
+              <td class="num"><b>{{ p(fv) if kind == 'pct' else n(fv) }}</b></td>
+              <td class="num">{{ p(bv) if kind == 'pct' else n(bv) }}</td>
+              <td class="num muted">{{ p(dv) if kind == 'pct' else n(dv) }}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+        <p class="tiny muted mt-1">Dummy = reference only: it predicts “not readmitted” for every patient. Because only {{ p(1 - dm.accuracy, 0) if dm else "a small share" }} of encounters are readmissions, it reaches high accuracy with 0% recall, so accuracy alone is not enough on this imbalanced data.</p>
+      </div>
+      <div>
+        <h3 class="mc-sub">Fairness by attribute <span class="tiny muted">· {{ split|capitalize }} set</span></h3>
+        <div class="table-wrap"><table class="tbl compact">
+          <thead><tr><th>Attribute</th><th class="num" title="Equalized Odds difference, final model (lower is fairer)">EO</th><th class="num" title="Equalized Odds difference, base model">EO base</th><th class="num" title="Equal Opportunity difference (lower is fairer)">EOpp</th><th class="num" title="Demographic Parity difference (lower is fairer)">DP</th><th class="num" title="Disparate Impact ratio (closer to 1 is fairer)">DI</th></tr></thead>
+          <tbody>{% for a, label in attrs %}
+            {% set eb = b.eo[a] if b else none %}{% set same = near(f['EO_' ~ a], eb)|trim %}
+            <tr><td>{{ label }}</td><td class="num"><b>{{ n(f['EO_' ~ a], 4 if same else 3) }}</b></td><td class="num">{{ n(eb, 4 if same else 3) }}{% if same %}<div class="tiny muted">Nearly unchanged</div>{% endif %}</td>
+              <td class="num">{{ n(f['EOpp_' ~ a]) }}</td><td class="num">{{ n(f['DP_' ~ a]) }}</td><td class="num">{{ n(f['DI_' ~ a]) }}</td></tr>
+          {% endfor %}
+            <tr class="highlight"><td><b>Worst case</b></td><td class="num"><b>{{ n(f.worst_EO_stable) }}</b></td>
+              <td class="num">{{ n(b.metrics.worst_EO_stable if b else none) }}</td><td colspan="3" class="tiny muted">Reduction {{ p(k[split].reduction if k[split] else none) }}</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tiny muted mt-1">EO = Equalized Odds, EOpp = Equal Opportunity, DP = Demographic Parity (lower is fairer); DI = Disparate Impact (closer to 1 is fairer). Final model unless marked “base”.</p>
+      </div>
+    </div>
+    <h3 class="mc-sub mt-2">Confusion matrices <span class="tiny muted">· {{ split|capitalize }} set, number of encounters</span></h3>
+    <div class="grid g-2">
+      {% for title, m in [("Final model", f), ("Base model (no mitigation)", b.confusion if b else none)] %}{% if m and m.TP is not none and m.TP is defined %}{{ confusion(title, m) }}{% endif %}{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="grid g-side mt-3">
+    <div>
+      <h3 class="mc-sub">Decision thresholds by age group</h3>
+      <div class="table-wrap"><table class="tbl compact" id="thresholdTable">
+        <thead><tr><th>Age group</th><th class="num">Threshold</th></tr></thead>
+        <tbody>{% for t in fm.group_thresholds %}<tr><td>{{ {'<30': 'Under 30', '30-60': '30–59', '60+': '60 and over'}.get(t.group, t.group) }}</td><td class="num"><b>{{ '%.4g'|format(t.threshold) }}</b></td></tr>{% endfor %}
+          {% if ms %}<tr class="dim"><td>Base model (one threshold for all)</td><td class="num">{{ '%.4g'|format(ms.selected.threshold) }}</td></tr>{% endif %}</tbody>
+      </table></div>
+      <p class="tiny muted mt-1">A patient is flagged when the model score is at or above the threshold of their age group. The score ranks patients by risk; it is not a calibrated probability. Thresholds were chosen on validation.</p>
+    </div>
+    <div>
+      <h3 class="mc-sub">Key conclusions</h3>
+      <ul class="explain-list">
+        {% set miss = fm.requirements.test|rejectattr('met')|list %}
+        <li><i data-lucide="{{ 'x' if miss else 'check' }}"></i><div><b>Requirements on test:</b> {% if miss %}not all met. Missed: {% for q in miss %}{{ q.label }} {{ p(q.value) if q.kind == 'pct' else n(q.value) }} (limit {{ limit(q) }}){{ ', ' if not loop.last }}{% endfor %}. The model and thresholds were not changed after seeing this.{% else %}all three are met.{% endif %}</div></li>
+        <li><i data-lucide="x"></i><div><b>The price of accuracy:</b> recall is {{ p(fm.test.recall_TPR) }} on test, so {{ fm.test.FN|num(0) }} of {{ (fm.test.FN + fm.test.TP)|num(0) }} readmissions are not flagged. Of those flagged, {{ p(fm.test.precision) }} were readmitted.</div></li>
+        <li><i data-lucide="{{ 'check' if k.test and k.test.reduction and k.test.reduction > 0 else 'x' }}"></i><div><b>Fairness:</b> the worst-case gap moved from {{ n(k.validation.baseline_gap if k.validation else none) }} to {{ n(k.validation.final_gap if k.validation else none) }} on validation and from {{ n(k.test.baseline_gap if k.test else none) }} to {{ n(k.test.final_gap if k.test else none) }} on test.{% if data.age_gap and data.age_gap.levelled_down %} This came mostly from detecting fewer young patients, not from detecting more older ones. {{ data.age_gap.text }}{% endif %}</div></li>
+        {% if cv %}<li><i data-lucide="x"></i><div><b>Stability:</b> {{ cv.text }}</div></li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<script id="page-data" type="application/json">{{ {"comparison": data.comparison, "criteria": data.criteria}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/models.js') }}"></script>{% endblock %}

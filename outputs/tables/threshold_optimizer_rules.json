@@ -1,0 +1,94 @@
+{
+  "base_model": "catboost_tuned_without_fe",
+  "split": "validation",
+  "rules": {
+    "post_threshold_optimizer_age_group_accuracy": {
+      "<30": {
+        "parts": [
+          {
+            "probability": 0.606,
+            "score_above": 0.6687382302435759
+          },
+          {
+            "probability": 0.394,
+            "score_above": 0.6145402551965912
+          }
+        ],
+        "p_ignore": 0.9102305568404635,
+        "prediction_constant": 0.001
+      },
+      "30-60": {
+        "parts": [
+          {
+            "probability": 0.8237894736842106,
+            "score_above": 0.7265370733823435
+          },
+          {
+            "probability": 0.17621052631578937,
+            "score_above": 0.6220292889606062
+          }
+        ],
+        "p_ignore": 0.7341501366254454,
+        "prediction_constant": 0.001
+      },
+      "60+": {
+        "parts": [
+          {
+            "probability": 0.962,
+            "score_above": 0.6885311933212824
+          },
+          {
+            "probability": 0.038000000000000034,
+            "score_above": 0.661389720099471
+          }
+        ],
+        "p_ignore": 0.0,
+        "prediction_constant": 0.001
+      }
+    },
+    "post_threshold_optimizer_age_group_balanced_accuracy": {
+      "<30": {
+        "parts": [
+          {
+            "probability": 0.3541315789473686,
+            "score_above": 0.20333932413222777
+          },
+          {
+            "probability": 0.6458684210526314,
+            "score_above": 0.14796274540754678
+          }
+        ],
+        "p_ignore": 0.3877520211585181,
+        "prediction_constant": 0.419
+      },
+      "30-60": {
+        "parts": [
+          {
+            "probability": 0.7299500000000004,
+            "score_above": 0.21016610244838693
+          },
+          {
+            "probability": 0.27004999999999957,
+            "score_above": 0.19587851766883357
+          }
+        ],
+        "p_ignore": 0.0736094691206026,
+        "prediction_constant": 0.419
+      },
+      "60+": {
+        "parts": [
+          {
+            "probability": 0.009278195488722763,
+            "score_above": 0.26273090069865135
+          },
+          {
+            "probability": 0.9907218045112772,
+            "score_above": 0.24967309127913956
+          }
+        ],
+        "p_ignore": 0.0,
+        "prediction_constant": 0.419
+      }
+    }
+  }
+}

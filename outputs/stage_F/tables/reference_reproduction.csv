@@ -1,0 +1,6 @@
+variant,pr_auc,max_abs_score_diff_vs_saved,value_in_selected_baseline_json
+saved stage-B model file (outputs/models),0.22801969137763659,0.0,0.22801969184089563
+refit with the original code (models.make_model),0.22801969137763659,0.0,0.22801969184089563
+"stage-F tree pipeline: no scaling, n_jobs=4",0.2293997627447823,0.16881301999092102,0.22801969184089563
+"no scaling, n_jobs=-1",0.22777265938200908,0.15931543707847595,0.22801969184089563
+"with scaling, n_jobs=4",0.22910448593952015,0.16414126753807068,0.22801969184089563

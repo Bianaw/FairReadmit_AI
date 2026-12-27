@@ -1,0 +1,138 @@
+{
+  "key": "catboost_tuned_without_fe",
+  "model": "CatBoost (tuned, + engineered features)",
+  "algorithm": "catboost",
+  "family": "tuned",
+  "protected_attributes": "without",
+  "features": "stage B + engineered",
+  "input_features": [
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "number_diagnoses",
+    "admission_type_id",
+    "discharge_disposition_id",
+    "admission_source_id",
+    "medical_specialty",
+    "diag_1_group",
+    "diag_2_group",
+    "diag_3_group",
+    "max_glu_serum",
+    "A1Cresult",
+    "change",
+    "diabetesMed",
+    "metformin",
+    "repaglinide",
+    "nateglinide",
+    "chlorpropamide",
+    "glimepiride",
+    "acetohexamide",
+    "glipizide",
+    "glyburide",
+    "tolbutamide",
+    "pioglitazone",
+    "rosiglitazone",
+    "acarbose",
+    "miglitol",
+    "troglitazone",
+    "tolazamide",
+    "insulin",
+    "glyburide-metformin",
+    "glipizide-metformin",
+    "glimepiride-pioglitazone",
+    "metformin-rosiglitazone",
+    "metformin-pioglitazone",
+    "total_prior_visits",
+    "n_meds_active",
+    "n_meds_changed",
+    "labs_per_day",
+    "meds_per_day",
+    "prior_encounters_in_data"
+  ],
+  "encoding": "native_str",
+  "params": {
+    "iterations": 500,
+    "depth": 5,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 16.02486891017624,
+    "scale_pos_weight": 2.7895077686144236
+  },
+  "members": null,
+  "member_params": null,
+  "threshold_rule": "accuracy_first",
+  "threshold": 0.4557,
+  "validation_accuracy": 0.865861331319995,
+  "validation_balanced_accuracy": 0.5600689077845477,
+  "validation_recall": 0.16408839779005524,
+  "validation_FPR": 0.043950582220959954,
+  "validation_precision": 0.324235807860262,
+  "validation_f1": 0.21790168745414526,
+  "validation_pr_auc": 0.23654425920167255,
+  "validation_roc_auc": 0.6782211819846509,
+  "validation_worst_EO_stable": 0.16885960013403328,
+  "with_age_thresholds": {
+    "accuracy": 0.8671825846231282,
+    "worst_EO": 0.03938327076290621,
+    "thresholds": {
+      "<30": 0.572,
+      "30-60": 0.48,
+      "60+": 0.4493
+    }
+  },
+  "criteria": {
+    "min_accuracy": 0.85,
+    "max_equalized_odds_gap": 0.1,
+    "min_balanced_accuracy": 0.55
+  },
+  "selection_margin": {
+    "min_balanced_accuracy": 0.56,
+    "max_equalized_odds_gap": 0.05
+  },
+  "dummy_reference_validation": {
+    "dummy_most_frequent": {
+      "accuracy": 0.8861205486347049,
+      "balanced_accuracy": 0.5,
+      "recall_TPR": 0.0,
+      "precision": null,
+      "f1": 0.0,
+      "FPR": 0.0
+    },
+    "dummy_stratified": {
+      "accuracy": 0.800050333459167,
+      "balanced_accuracy": 0.5015085493354003,
+      "recall_TPR": 0.11491712707182321,
+      "precision": 0.11659192825112108,
+      "f1": 0.11574846967167501,
+      "FPR": 0.11190002840102244
+    }
+  },
+  "candidates_evaluated": 43,
+  "candidates_in_pool": 23,
+  "candidates_meeting_criteria_with_age_thresholds": 20,
+  "runner_up": {
+    "key": "catboost_tuned_without_base",
+    "model": "CatBoost (tuned)",
+    "age_accuracy": 0.8668680005033346,
+    "age_worst_EO": 0.049100860046911665
+  },
+  "most_accurate_with_one_threshold": {
+    "key": "ens_stack_all4",
+    "model": "Stacking (logistic regression on log-odds): CatBoost + LightGBM + XGBoost + RF",
+    "accuracy": 0.8669938341512521,
+    "worst_EO_stable": 0.18549089690606502
+  },
+  "rule": "pool: no protected attributes as inputs; model and age-group thresholds chosen together: highest validation accuracy with balanced accuracy >= 0.56 and worst-case EO gap <= 0.05. 'threshold' is the single threshold of the model before mitigation: highest validation accuracy with balanced accuracy >= 0.56",
+  "data_used": "train (fit, hyperparameter tuning by grouped CV) + validation (threshold and selection); test not used",
+  "previous_selection": {
+    "key": "lightgbm_tuned_without_base",
+    "model": "LightGBM (tuned)",
+    "threshold_rule": "accuracy_priority",
+    "threshold": 0.6,
+    "validation_accuracy": 0.8121932804832012,
+    "validation_recall": 0.3005524861878453
+  }
+}

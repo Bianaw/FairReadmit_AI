@@ -1,0 +1,12 @@
+column,missing_before,pct_before,handling,status_after,unhandled_missing_after,recoded_as_category_after,pct_recoded_after,imputed_after
+race,2273,2.23,"'?' -> 'Unknown' category (kept, flagged as missing)",column kept,0,2232,2.25,0
+gender,3,0.0,Unknown/Invalid rows removed (3),column kept,0,0,0.0,0
+weight,98569,96.86,column dropped (97% missing),column dropped,0,0,0.0,0
+admission_type_id,10396,10.22,missing code -> 'Unknown' category,column kept,0,10144,10.21,0
+discharge_disposition_id,4680,4.6,missing code -> 'Unknown' category,column kept,0,4680,4.71,0
+admission_source_id,7067,6.94,missing code -> 'Unknown' category,column kept,0,6854,6.9,0
+payer_code,40256,39.56,"column dropped (40% missing, administrative)",column dropped,0,0,0.0,0
+medical_specialty,49949,49.08,'?' -> 'Missing' category,column kept,0,48614,48.94,0
+diag_1,21,0.02,'?' -> 'Missing' disease family,column kept,0,20,0.02,0
+diag_2,358,0.35,'?' -> 'Missing' disease family,column kept,0,356,0.36,0
+diag_3,1423,1.4,'?' -> 'Missing' disease family,column kept,0,1419,1.43,0

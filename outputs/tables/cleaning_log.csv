@@ -1,0 +1,6 @@
+step,rows_before,rows_after,rows_removed,reason
+define target,101766,101766,0,"readmitted '<30' -> 1, '>30'/'NO' -> 0"
+duplicate encounter_id,101766,101766,0,same encounter recorded twice
+gender Unknown/Invalid,101766,101763,3,invalid value of an audited attribute; too few rows to form a group
+expired / hospice discharge,101763,99340,2423,death makes readmission impossible; hospice is not a readmission-prevention target
+recode missing values,99340,99340,0,'?' and missing codes -> 'Unknown'/'Missing' categories; no rows removed

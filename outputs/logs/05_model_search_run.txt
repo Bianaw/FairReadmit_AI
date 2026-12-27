@@ -1,0 +1,173 @@
+10:34:34 train 63,577 | val 15,894 | test 19,869 | val base rate 0.1139
+10:34:54 tuned: {"catboost": {"iterations": 500, "depth": 5, "learning_rate": 0.05, "l2_leaf_reg": 16.02486891017624, "scale_pos_weight": 2.7895077686144236}, "extra_trees": {"n_estimators": 500, "max_depth": 12, "min_samples_leaf": 5, "max_features": 0.35, "class_weight": null}, "xgboost": {"n_estimators": 400, "max_depth": 6, "learning_rate": 0.02, "min_child_weight": 5.0, "subsample": 0.9329039205580805, "colsample_bytree": 0.902382178748401, "reg_lambda": 0.930456228854914, "reg_alpha": 1.0, "scale_pos_weight": 1.0}, "lightgbm": {"n_estimators": 300, "learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 50, "subsample": 0.943439167964553, "subsample_freq": 1, "colsample_bytree": 0.8486840145296819, "reg_lambda": 0.1719663089359835, "cat_smooth": 30.0, "scale_pos_weight": 7.781353591160221}, "random_forest": {"n_estimators": 500, "max_depth": 12, "min_samples_leaf": 5, "max_features": 0.35, "class_weight": null}, "logreg": {"C": 1.1080485964481503, "class_weight": "balanced", "l1_ratio": 1.0}}
+10:34:55 val dummy_most_frequent                    ROC 0.5000 PR 0.1139 acc@0.5 0.886  accuracy-priority acc 0.886 recall 0.000
+10:34:55 val dummy_stratified                       ROC 0.5015 PR 0.1142 acc@0.5 0.800  accuracy-priority acc 0.800 recall 0.115
+10:34:56 val logreg_stageB_with                     ROC 0.6616 PR 0.2251 acc@0.5 0.888  accuracy-priority acc 0.801 recall 0.319
+10:34:57 val xgboost_stageB_with                    ROC 0.6750 PR 0.2303 acc@0.5 0.887  accuracy-priority acc 0.806 recall 0.313
+10:34:58 val logreg_tuned_with_base                 ROC 0.6632 PR 0.2256 acc@0.5 0.669  accuracy-priority acc 0.805 recall 0.311
+10:34:58 val logreg_tuned_with_fe                   ROC 0.6655 PR 0.2267 acc@0.5 0.673  accuracy-priority acc 0.803 recall 0.313
+10:35:00 val xgboost_tuned_with_base                ROC 0.6745 PR 0.2333 acc@0.5 0.887  accuracy-priority acc 0.804 recall 0.320
+10:35:01 val xgboost_tuned_with_fe                  ROC 0.6798 PR 0.2387 acc@0.5 0.887  accuracy-priority acc 0.817 recall 0.311
+10:35:02 val lightgbm_tuned_with_base               ROC 0.6660 PR 0.2239 acc@0.5 0.682  accuracy-priority acc 0.812 recall 0.300
+10:35:03 val lightgbm_tuned_with_fe                 ROC 0.6734 PR 0.2287 acc@0.5 0.687  accuracy-priority acc 0.815 recall 0.303
+10:35:06 val catboost_tuned_with_base               ROC 0.6744 PR 0.2372 acc@0.5 0.876  accuracy-priority acc 0.806 recall 0.307
+10:35:08 val catboost_tuned_with_fe                 ROC 0.6786 PR 0.2354 acc@0.5 0.876  accuracy-priority acc 0.809 recall 0.310
+10:35:11 val random_forest_tuned_with_base          ROC 0.6713 PR 0.2269 acc@0.5 0.886  accuracy-priority acc 0.804 recall 0.310
+10:35:14 val random_forest_tuned_with_fe            ROC 0.6750 PR 0.2288 acc@0.5 0.886  accuracy-priority acc 0.817 recall 0.302
+10:35:18 val extra_trees_tuned_with_base            ROC 0.6730 PR 0.2254 acc@0.5 0.886  accuracy-priority acc 0.805 recall 0.322
+10:35:21 val extra_trees_tuned_with_fe              ROC 0.6765 PR 0.2281 acc@0.5 0.886  accuracy-priority acc 0.813 recall 0.307
+10:35:22 val logreg_stageB_without                  ROC 0.6626 PR 0.2247 acc@0.5 0.888  accuracy-priority acc 0.800 recall 0.314
+10:35:23 val xgboost_stageB_without                 ROC 0.6731 PR 0.2280 acc@0.5 0.886  accuracy-priority acc 0.805 recall 0.306
+10:35:23 val logreg_tuned_without_base              ROC 0.6648 PR 0.2250 acc@0.5 0.669  accuracy-priority acc 0.804 recall 0.304
+10:35:24 val logreg_tuned_without_fe                ROC 0.6672 PR 0.2261 acc@0.5 0.672  accuracy-priority acc 0.805 recall 0.311
+10:35:25 val xgboost_tuned_without_base             ROC 0.6729 PR 0.2317 acc@0.5 0.887  accuracy-priority acc 0.800 recall 0.315
+10:35:26 val xgboost_tuned_without_fe               ROC 0.6784 PR 0.2336 acc@0.5 0.887  accuracy-priority acc 0.814 recall 0.306
+10:35:27 val lightgbm_tuned_without_base            ROC 0.6665 PR 0.2284 acc@0.5 0.680  accuracy-priority acc 0.812 recall 0.301
+10:35:28 val lightgbm_tuned_without_fe              ROC 0.6721 PR 0.2274 acc@0.5 0.686  accuracy-priority acc 0.812 recall 0.310
+10:35:29 val catboost_tuned_without_base            ROC 0.6748 PR 0.2361 acc@0.5 0.876  accuracy-priority acc 0.811 recall 0.302
+10:35:30 val catboost_tuned_without_fe              ROC 0.6782 PR 0.2365 acc@0.5 0.876  accuracy-priority acc 0.813 recall 0.301
+10:35:33 val random_forest_tuned_without_base       ROC 0.6716 PR 0.2261 acc@0.5 0.886  accuracy-priority acc 0.803 recall 0.314
+10:35:37 val random_forest_tuned_without_fe         ROC 0.6743 PR 0.2271 acc@0.5 0.886  accuracy-priority acc 0.805 recall 0.316
+10:35:40 val extra_trees_tuned_without_base         ROC 0.6736 PR 0.2248 acc@0.5 0.886  accuracy-priority acc 0.815 recall 0.301
+10:35:43 val extra_trees_tuned_without_fe           ROC 0.6767 PR 0.2271 acc@0.5 0.886  accuracy-priority acc 0.812 recall 0.313
+10:35:44 val lightgbm_tuned_without_fe_onehot       ROC 0.6731 PR 0.2326 acc@0.5 0.682  accuracy-priority acc 0.812 recall 0.309
+10:35:45 val lightgbm_tuned_without_fe_target       ROC 0.6663 PR 0.2219 acc@0.5 0.681  accuracy-priority acc 0.813 recall 0.301
+10:35:46 val xgboost_tuned_without_fe_target        ROC 0.6713 PR 0.2255 acc@0.5 0.886  accuracy-priority acc 0.805 recall 0.317
+10:35:47 val catboost_tuned_without_fe_onehot       ROC 0.6807 PR 0.2308 acc@0.5 0.876  accuracy-priority acc 0.816 recall 0.300
+10:36:16 reference reproduction:
+                                         variant  pr_auc  max_abs_score_diff_vs_saved  value_in_selected_baseline_json
+       saved stage-B model file (outputs/models) 0.22802                      0.00000                          0.22802
+refit with the original code (models.make_model) 0.22802                      0.00000                          0.22802
+     stage-F tree pipeline: no scaling, n_jobs=4 0.22940                      0.16881                          0.22802
+                           no scaling, n_jobs=-1 0.22777                      0.15932                          0.22802
+                          with scaling, n_jobs=4 0.22910                      0.16414                          0.22802
+10:36:17 val xgboost_tuned_with_fe_top10            PR 0.2244
+10:36:18 val xgboost_tuned_with_fe_top15            PR 0.2306
+10:36:18 val xgboost_tuned_with_fe_top20            PR 0.2387
+10:36:19 val xgboost_tuned_with_fe_top30            PR 0.2382
+10:36:24 
+VALIDATION models:
+                           model  roc_auc  pr_auc  accuracy_at_0.5  recall_at_0.5  accuracy_at_accuracy_priority  recall_at_accuracy_priority  worst_EO_at_accuracy_priority
+             dummy_most_frequent   0.5000  0.1139           0.8861         0.0000                         0.8861                       0.0000                         0.0000
+     random_forest_tuned_with_fe   0.6750  0.2288           0.8861         0.0028                         0.8167                       0.3022                         0.2811
+           xgboost_tuned_with_fe   0.6798  0.2387           0.8867         0.0083                         0.8167                       0.3110                         0.1473
+catboost_tuned_without_fe_onehot   0.6807  0.2308           0.8764         0.1105                         0.8161                       0.3000                         0.0980
+     xgboost_tuned_with_fe_top30   0.6805  0.2382           0.8864         0.0061                         0.8153                       0.3044                         0.1401
+          lightgbm_tuned_with_fe   0.6734  0.2287           0.6873         0.5464                         0.8149                       0.3033                         0.0941
+  extra_trees_tuned_without_base   0.6736  0.2248           0.8863         0.0094                         0.8147                       0.3006                         0.1305
+        xgboost_tuned_without_fe   0.6784  0.2336           0.8866         0.0061                         0.8136                       0.3055                         0.1234
+       extra_trees_tuned_with_fe   0.6765  0.2281           0.8862         0.0088                         0.8135                       0.3066                         0.2313
+       catboost_tuned_without_fe   0.6782  0.2365           0.8765         0.1221                         0.8126                       0.3006                         0.0766
+lightgbm_tuned_without_fe_target   0.6663  0.2219           0.6807         0.5320                         0.8126                       0.3011                         0.0781
+lightgbm_tuned_without_fe_onehot   0.6731  0.2326           0.6816         0.5497                         0.8124                       0.3094                         0.1156
+     lightgbm_tuned_without_base   0.6665  0.2284           0.6799         0.5414                         0.8122                       0.3006                         0.0544
+    extra_trees_tuned_without_fe   0.6767  0.2271           0.8865         0.0105                         0.8120                       0.3133                         0.2234
+       lightgbm_tuned_without_fe   0.6721  0.2274           0.6855         0.5431                         0.8118                       0.3099                         0.0743
+        lightgbm_tuned_with_base   0.6660  0.2239           0.6823         0.5304                         0.8116                       0.3000                         0.0821
+     catboost_tuned_without_base   0.6748  0.2361           0.8760         0.1177                         0.8112                       0.3022                         0.0839
+          catboost_tuned_with_fe   0.6786  0.2354           0.8756         0.1204                         0.8095                       0.3105                         0.0831
+     xgboost_tuned_with_fe_top20   0.6797  0.2387           0.8866         0.0072                         0.8076                       0.3243                         0.1610
+     xgboost_tuned_with_fe_top10   0.6697  0.2244           0.8866         0.0088                         0.8075                       0.3116                         0.1593
+             xgboost_stageB_with   0.6750  0.2303           0.8866         0.0171                         0.8065                       0.3127                         0.1084
+        catboost_tuned_with_base   0.6744  0.2372           0.8759         0.1166                         0.8058                       0.3066                         0.0847
+     xgboost_tuned_with_fe_top15   0.6750  0.2306           0.8866         0.0072                         0.8056                       0.3039                         0.1544
+  random_forest_tuned_without_fe   0.6743  0.2271           0.8862         0.0044                         0.8053                       0.3160                         0.2481
+     extra_trees_tuned_with_base   0.6730  0.2254           0.8862         0.0094                         0.8052                       0.3215                         0.1784
+    xgboost_stageB_without_saved   0.6731  0.2280           0.8865         0.0177                         0.8048                       0.3061                         0.0764
+          xgboost_stageB_without   0.6731  0.2280           0.8865         0.0177                         0.8048                       0.3061                         0.0764
+          logreg_tuned_with_base   0.6632  0.2256           0.6691         0.5541                         0.8048                       0.3110                         0.0971
+ xgboost_tuned_without_fe_target   0.6713  0.2255           0.8864         0.0066                         0.8047                       0.3166                         0.1109
+         logreg_tuned_without_fe   0.6672  0.2261           0.6723         0.5503                         0.8046                       0.3110                         0.0941
+       logreg_tuned_without_base   0.6648  0.2250           0.6692         0.5508                         0.8044                       0.3044                         0.0854
+         xgboost_tuned_with_base   0.6745  0.2333           0.8869         0.0105                         0.8041                       0.3204                         0.1371
+   random_forest_tuned_with_base   0.6713  0.2269           0.8862         0.0044                         0.8035                       0.3099                         0.2702
+random_forest_tuned_without_base   0.6716  0.2261           0.8861         0.0044                         0.8031                       0.3144                         0.2520
+            logreg_tuned_with_fe   0.6655  0.2267           0.6728         0.5591                         0.8029                       0.3133                         0.1007
+              logreg_stageB_with   0.6616  0.2251           0.8876         0.0265                         0.8008                       0.3193                         0.1088
+      xgboost_tuned_without_base   0.6729  0.2317           0.8867         0.0105                         0.8004                       0.3149                         0.1291
+           logreg_stageB_without   0.6626  0.2247           0.8876         0.0260                         0.8003                       0.3144                         0.1007
+                dummy_stratified   0.5015  0.1142           0.8001         0.1149                         0.8001                       0.1149                         0.1213
+10:36:24 summary: {
+ "val_base_rate": 0.11387945136529508,
+ "dummy_accuracy_val": 0.8861205486347049,
+ "stage_B_reference_reproduced": true,
+ "stage_B_reference_val_pr_auc": 0.22801969137763659,
+ "tuned_params": {
+  "catboost": {
+   "iterations": 500,
+   "depth": 5,
+   "learning_rate": 0.05,
+   "l2_leaf_reg": 16.02486891017624,
+   "scale_pos_weight": 2.7895077686144236
+  },
+  "extra_trees": {
+   "n_estimators": 500,
+   "max_depth": 12,
+   "min_samples_leaf": 5,
+   "max_features": 0.35,
+   "class_weight": null
+  },
+  "xgboost": {
+   "n_estimators": 400,
+   "max_depth": 6,
+   "learning_rate": 0.02,
+   "min_child_weight": 5.0,
+   "subsample": 0.9329039205580805,
+   "colsample_bytree": 0.902382178748401,
+   "reg_lambda": 0.930456228854914,
+   "reg_alpha": 1.0,
+   "scale_pos_weight": 1.0
+  },
+  "lightgbm": {
+   "n_estimators": 300,
+   "learning_rate": 0.05,
+   "num_leaves": 31,
+   "min_child_samples": 50,
+   "subsample": 0.943439167964553,
+   "subsample_freq": 1,
+   "colsample_bytree": 0.8486840145296819,
+   "reg_lambda": 0.1719663089359835,
+   "cat_smooth": 30.0,
+   "scale_pos_weight": 7.781353591160221
+  },
+  "random_forest": {
+   "n_estimators": 500,
+   "max_depth": 12,
+   "min_samples_leaf": 5,
+   "max_features": 0.35,
+   "class_weight": null
+  },
+  "logreg": {
+   "C": 1.1080485964481503,
+   "class_weight": "balanced",
+   "l1_ratio": 1.0
+  }
+ },
+ "best_on_validation_by_scenario": {
+  "accuracy_priority": {
+   "model": "xgboost_tuned_with_fe",
+   "accuracy": 0.8166603749842708,
+   "recall": 0.3110497237569061,
+   "balanced_accuracy": 0.596344231375755,
+   "threshold": 0.175
+  },
+  "acc80_max_recall": {
+   "model": "lightgbm_tuned_with_fe",
+   "accuracy": 0.800050333459167,
+   "recall": 0.3392265193370166,
+   "balanced_accuracy": 0.5992497265813171,
+   "threshold": 0.59
+  },
+  "max_accuracy": {
+   "model": "logreg_tuned_without_base",
+   "accuracy": 0.8876305524097143,
+   "recall": 0.029281767955801105,
+   "balanced_accuracy": 0.5136113469145662,
+   "threshold": 0.895
+  }
+ },
+ "acc90_with_guard_on_validation": false,
+ "cache_entries_checked": 39,
+ "cache_entries_refit": 0,
+ "note": "Model search only: no model is selected here; stage B (02_baseline.py) selects."
+}

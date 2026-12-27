@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import kpi, caption %}
+{% set page_title = "Dataset Analysis" %}
+{% set page_desc = "The data behind the model: size, cleaning, class imbalance, group representation and how it was split." %}
+{% block crumbs %}<i data-lucide="chevron-right"></i><span>Dataset Analysis</span>{% endblock %}
+
+{% block content %}
+{% set ds = data %}
+<section class="card">
+  <div class="row between">
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">
+      <span class="card-icon" style="width:46px;height:46px;border-radius:13px"><i data-lucide="database"></i></span>
+      <div><h2>{{ ds.name }}</h2>
+        <p class="muted small" style="margin:2px 0 0">Source: {{ ds.source }} · {{ ds.citation }}</p></div>
+    </div>
+    <a class="btn btn-outline" href="{{ ds.url }}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Open on UCI</a>
+  </div>
+</section>
+
+<div class="grid g-6 mt-2">
+  {{ kpi("Original Records", ds.original_records|num(0) if ds.original_records is not none else none, "file-spreadsheet", sub="Hospital encounters in diabetic_data.csv") }}
+  {{ kpi("Cleaned Records", ds.cleaned_records|num(0) if ds.cleaned_records is not none else none, "filter",
+         sub=((ds.original_records - ds.cleaned_records)|num(0) ~ " removed (see cleaning log)") if ds.original_records and ds.cleaned_records else none) }}
+  {{ kpi("Unique Patients", ds.cleaned_patients|num(0) if ds.cleaned_patients is not none else none, "users",
+         sub=("After cleaning · " ~ (ds.original_patients|num(0)) ~ " in the original file") if ds.original_patients else none) }}
+  {{ kpi("Number of Hospitals", ds.hospitals, "hospital", sub="From the dataset title; the file has no hospital identifier") }}
+  {{ kpi("Protected Attributes", ds.protected|length, "shield-check", sub=ds.protected|join(" · ")) }}
+  {{ kpi("Target Variable", ds.target, "crosshair", text=True, sub="1 if readmitted " ~ ds.positive_label ~ " days, else 0") }}
+</div>
+
+<div class="section-title"><h2>Exploratory Data Analysis</h2><span class="tiny muted">After cleaning · hover a bar for exact values</span></div>
+<div class="grid g-2">
+  <section class="card">
+    <div class="card-head"><div><h3>Target Class Distribution</h3><p>Encounters per class</p></div></div>
+    <div class="chart-box short"><canvas id="targetChart" role="img" aria-label="Target class distribution"></canvas></div>
+    {{ caption("Imbalance " ~ ((ds.imbalance_ratio|num(1)) if ds.imbalance_ratio else "n/a") ~ " : 1. Source: eda_class_balance.csv") }}
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h3>Train / Validation / Test Distribution</h3><p>Patient-level split (no patient appears in two sets)</p></div></div>
+    <div class="chart-box short"><canvas id="splitChart" role="img" aria-label="Split sizes"></canvas></div>
+    {{ caption("Source: split_profile.csv. The readmission rate is the same in all three sets (stratified split).") }}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h3>Age Distribution</h3><p>Encounters per 10-year age band</p></div></div>
+    <div class="chart-box short"><canvas id="ageChart" role="img" aria-label="Age distribution"></canvas></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h3>Readmission Rate by Age</h3><p>Share readmitted within 30 days, 95% CI in tooltip</p></div>
+      <div class="seg" id="ageMode"><button type="button" data-value="age_decades" class="on">10-year bands</button><button type="button" data-value="age_group">Audit groups</button></div></div>
+    <div class="chart-box short"><canvas id="ageRateChart" role="img" aria-label="Readmission rate by age"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h3>Race Distribution</h3><p>Encounters per recorded race</p></div></div>
+    <div class="chart-box short"><canvas id="raceChart" role="img" aria-label="Race distribution"></canvas></div>
+    {{ caption("'Unknown' = race recorded as '?': missing data, not an ethnic group.") }}
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h3>Readmission Rate by Race</h3><p>Share readmitted within 30 days</p></div></div>
+    <div class="chart-box short"><canvas id="raceRateChart" role="img" aria-label="Readmission rate by race"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h3>Gender Distribution</h3><p>Encounters per gender</p></div></div>
+    <div class="chart-box short"><canvas id="genderChart" role="img" aria-label="Gender distribution"></canvas></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h3>Readmission Rate by Gender</h3><p>Share readmitted within 30 days</p></div></div>
+    <div class="chart-box short"><canvas id="genderRateChart" role="img" aria-label="Readmission rate by gender"></canvas></div>
+  </section>
+</div>
+
+<section class="card mt-3">
+  <div class="card-head"><div><h2><span class="card-icon"><i data-lucide="circle-help"></i></span>Missing Values Analysis</h2><p>Share missing in the original file, and how each column was handled</p></div></div>
+  <div class="grid g-2">
+    <div class="chart-box"><canvas id="missingChart" role="img" aria-label="Missing values per column"></canvas></div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Column</th><th class="num">Missing</th><th>Handling</th></tr></thead>
+      <tbody>{% for m in ds.missing %}<tr><td><code>{{ m.column }}</code></td><td class="num">{{ '%.2f'|format(m.pct_before) }}%</td><td class="small">{{ m.handling }}</td></tr>{% else %}<tr><td colspan="3" class="muted">Not available</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  {{ caption("Red bars = column dropped; teal = kept, with missing values recoded as an explicit category.") }}
+  {% if ds.not_done %}{{ caption("Not counted as missing: " ~ (ds.not_done|map(attribute='column')|join(', ')) ~ " = 'None' means the test was not performed, which is kept as its own category. Source: missing_summary.csv, missing_before_cleaning.csv") }}{% endif %}
+</section>
+
+{% if ds.engineered %}
+<details class="card acc mt-3">
+  <summary><span class="card-icon"><i data-lucide="wand-sparkles"></i></span><span>Engineered Features <span class="acc-sub">· {{ ds.engineered|length }} inputs added in stage A, used by the final model</span></span><i data-lucide="chevron-down" class="chev"></i></summary>
+  <div class="acc-inner">
+    <div class="table-wrap"><table class="tbl compact">
+      <thead><tr><th>Feature</th><th>Definition</th><th class="num">Mean</th><th class="num">Mean, not readmitted</th><th class="num">Mean, readmitted</th><th class="num">Spearman ρ with target</th></tr></thead>
+      <tbody>{% for r in ds.engineered %}<tr><td><code>{{ r.feature }}</code></td><td class="small">{{ r.definition }}</td><td class="num">{{ r.mean|num(2) }}</td><td class="num">{{ r.mean_not_readmitted|num(2) }}</td><td class="num">{{ r.mean_readmitted|num(2) }}</td><td class="num">{{ r.spearman_with_target|num(3) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {{ caption("Row-wise, from information recorded during or before the stay (known at discharge). prior_encounters_in_data counts only the patient's own earlier encounters; the split is by patient, so it never crosses splits. Whole cleaned dataset, description only. Source: eda_engineered_features.csv") }}
+  </div>
+</details>
+{% endif %}
+
+<section class="card mt-3">
+  <div class="card-head" style="flex-wrap:wrap"><div><h2><span class="card-icon"><i data-lucide="shuffle"></i></span>Effect of Resampling on the Training Data</h2>
+    <p>Training-set counts before and after each pre-processing technique (validation and test are never resampled)</p></div>
+    <div class="controls">
+      <div class="seg" id="rsApproach">{% for r in ds.resampling %}<button type="button" data-value="{{ loop.index0 }}" class="{{ 'on' if loop.first }}">{{ r.name }}</button>{% endfor %}</div>
+      <div class="seg" id="rsAttr"><button type="button" data-value="all" class="on">Overall</button><button type="button" data-value="age_group">Age</button><button type="button" data-value="race">Race</button><button type="button" data-value="gender">Gender</button></div>
+    </div></div>
+  <div class="chart-box tall"><canvas id="resampleChart" role="img" aria-label="Training data before and after resampling"></canvas></div>
+  {{ caption("Source: mitigation_resampling_distribution.csv. Group and Class Weighted Loss changes sample weights instead of counts, and post-processing methods do not touch the training data.") }}
+</section>
+
+<div class="section-title"><h2>Data Quality</h2></div>
+{% set pos = ds.classes|selectattr('positive')|first if ds.classes else none %}
+<div class="grid g-3">
+  <div class="card"><div class="card-head"><h3><span class="card-icon"><i data-lucide="eraser"></i></span>Data Cleaning</h3></div>
+    <ul class="explain-list">{% for s in ds.cleaning_log %}<li><i data-lucide="{{ 'minus-circle' if s.rows_removed else 'check-circle-2' }}"></i><div><b>{{ s.step|capitalize }}</b>{% if s.rows_removed %} · −{{ s.rows_removed|num(0) }} rows{% endif %}<p>{{ s.reason }}</p></div></li>{% else %}<li class="muted">Not available</li>{% endfor %}</ul></div>
+  <div class="card"><div class="card-head"><h3><span class="card-icon"><i data-lucide="circle-help"></i></span>Missing Values</h3></div>
+    <p class="small">No values were imputed. '?' and missing administrative codes were recoded as explicit <code>Unknown</code>/<code>Missing</code> categories, so the model sees that the value is missing. Columns with too many gaps were dropped{% if ds.missing %} ({{ ds.missing|selectattr('status_after', 'equalto', 'column dropped')|map(attribute='column')|join(', ') }}){% endif %}.</p></div>
+  <div class="card"><div class="card-head"><h3><span class="card-icon"><i data-lucide="scale"></i></span>Class Imbalance</h3></div>
+    <p class="small">Only {{ pos.share|pct if pos else 'n/a' }} of encounters are 30-day readmissions ({{ (ds.imbalance_ratio|num(1)) if ds.imbalance_ratio else 'n/a' }} : 1). At the default 0.5 threshold a model would detect almost none of them, so thresholds were tuned on validation. Accuracy alone would favour flagging nobody, which is why balanced accuracy is also required.</p></div>
+  <div class="card"><div class="card-head"><h3><span class="card-icon"><i data-lucide="users"></i></span>Group Representation</h3></div>
+    <p class="small">Some groups are small: {% for r in ds.race if r.share is not none and r.share < 0.03 %}{{ r.group }} {{ r.share|pct }}{{ ', ' if not loop.last }}{% endfor %} of encounters (race){% for r in ds.age_group if r.share is not none and r.share < 0.05 %}, age {{ r.group|group }} {{ r.share|pct }}{% endfor %}. Their rates have wide confidence intervals, which limits fairness conclusions about them.</p></div>
+  <div class="card"><div class="card-head"><h3><span class="card-icon"><i data-lucide="split"></i></span>Patient-Level Splitting</h3></div>
+    <p class="small">{{ ds.repeat_patients|num(0) if ds.repeat_patients else 'Many' }} patients have more than one encounter. The data were split by patient (StratifiedGroupKFold on <code>patient_nbr</code>, stratified by target × race){% if ds.splits %}: {% for s in ds.splits %}{{ s.split }} {{ s.share|pct(0) }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}.</p></div>
+  <div class="card"><div class="card-head"><h3><span class="card-icon"><i data-lucide="lock-keyhole"></i></span>Data Leakage Prevention</h3></div>
+    <p class="small">No patient appears in two sets. Encoding and scaling are fitted inside the pipeline on the training data only; resampling touches only the training data; thresholds and model selection use validation; the test set is used for reporting only. Inputs are known at discharge; identifiers and the label are never features.</p></div>
+</div>
+
+{% if ds.chi2 %}
+<section class="card mt-3">
+  <div class="card-head"><div><h3>Are readmission rates different between groups? (χ² test)</h3><p>Source: eda_chi2_base_rate.csv. Statistical association only; not evidence of a cause.</p></div></div>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Attribute</th><th>Sample</th><th class="num">n</th><th class="num">χ²</th><th class="num">df</th><th class="num">p-value</th></tr></thead>
+    <tbody>{% for r in ds.chi2 %}<tr><td>{{ {'age_group': 'Age', 'race': 'Race', 'gender': 'Gender'}.get(r.attribute, r.attribute) }}</td><td>{{ r.sample }}</td><td class="num">{{ r.n|num(0) }}</td><td class="num">{{ r.chi2|num(1) }}</td><td class="num">{{ r.dof }}</td><td class="num">{{ '%.2e'|format(r.p_value) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+<script id="page-data" type="application/json">{{ {"classes": ds.classes, "age_decades": ds.age_decades, "age_group": ds.age_group, "race": ds.race, "gender": ds.gender, "missing": ds.missing, "splits": ds.splits, "resampling": ds.resampling}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/dataset.js') }}"></script>{% endblock %}

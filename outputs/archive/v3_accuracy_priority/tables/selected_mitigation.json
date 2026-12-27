@@ -1,0 +1,73 @@
+{
+  "rule": "per approach (accuracy priority): quality guard validation recall >= 0.30 and balanced accuracy >= 0.55; then the highest validation accuracy; candidates within 0.010 of it are tied and the lowest worst-case EO difference over stable groups wins (experimental project criteria, not a medical standard)",
+  "data_used": "train (fit) + validation (thresholds and selection); test not used",
+  "selected": {
+    "random_oversampling": {
+      "category": "pre",
+      "candidate": "pre_random_oversampling_ratio0.5",
+      "threshold": "0.835",
+      "validation_accuracy": 0.8002390839310431,
+      "validation_balanced_accuracy": 0.5911710086756493,
+      "validation_recall": 0.32044198895027626,
+      "validation_FPR": 0.13809997159897755,
+      "validation_pr_auc": 0.2194612184038191,
+      "validation_worst_EO_stable": 0.045962247291410685
+    },
+    "random_undersampling": {
+      "category": "pre",
+      "candidate": "pre_random_undersampling_ratio0.5",
+      "threshold": "0.85",
+      "validation_accuracy": 0.8009311689945892,
+      "validation_balanced_accuracy": 0.5913207809182788,
+      "validation_recall": 0.31988950276243094,
+      "validation_FPR": 0.13724794092587334,
+      "validation_pr_auc": 0.21774670154351888,
+      "validation_worst_EO_stable": 0.1355858371495588
+    },
+    "hybrid_resampling": {
+      "category": "pre",
+      "candidate": "pre_resample_age_group_balanced",
+      "threshold": "0.91",
+      "validation_accuracy": 0.8034478419529382,
+      "validation_balanced_accuracy": 0.5876852539067097,
+      "validation_recall": 0.3082872928176796,
+      "validation_FPR": 0.13291678500426016,
+      "validation_pr_auc": 0.22079143463227252,
+      "validation_worst_EO_stable": 0.085499316005472
+    },
+    "weighted_loss": {
+      "category": "in",
+      "candidate": "in_weights_racexage_groupxgender_kamiran",
+      "threshold": "0.59",
+      "validation_accuracy": 0.802567006417516,
+      "validation_balanced_accuracy": 0.5847808178552991,
+      "validation_recall": 0.3027624309392265,
+      "validation_FPR": 0.13320079522862824,
+      "validation_pr_auc": 0.2248981026060623,
+      "validation_worst_EO_stable": 0.088406292749658
+    },
+    "group_threshold": {
+      "category": "post",
+      "candidate": "post_group_min_EO_age_group",
+      "threshold": "{\"<30\": 0.6, \"60+\": 0.59, \"30-60\": 0.6}",
+      "validation_accuracy": 0.8049578457279477,
+      "validation_balanced_accuracy": 0.5926298954497169,
+      "validation_recall": 0.31767955801104975,
+      "validation_FPR": 0.13241976711161602,
+      "validation_pr_auc": 0.22836014083174416,
+      "validation_worst_EO_stable": 0.03801672920830222
+    },
+    "threshold_optimizer": {
+      "category": "post",
+      "candidate": "post_threshold_optimizer_age_group_balanced_accuracy",
+      "threshold": "randomised per group (fairlearn)",
+      "validation_accuracy": 0.6842204605511514,
+      "validation_balanced_accuracy": 0.6147811238331652,
+      "validation_recall": 0.5248618784530387,
+      "validation_FPR": 0.29529963078670834,
+      "validation_pr_auc": 0.22836014083174416,
+      "validation_worst_EO_stable": 0.04197173288939471
+    }
+  },
+  "approaches_without_eligible_candidate": {}
+}

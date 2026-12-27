@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import category_badge %}
+{% set page_title = "About the Project" %}
+{% set page_desc = "Academic and ethical background: the problem, the data, the methods, the system and its limits." %}
+{% block crumbs %}<i data-lucide="chevron-right"></i><span>About the Project</span>{% endblock %}
+
+{% block content %}
+<div class="grid g-3">
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="book-open"></i></span>Project Background</h2></div>
+    <p class="small">A course project in <em>Applied Ethics in AI System Development</em>. Hospital readmission within 30 days is costly for patients and health systems, and predictive models are used to target follow-up care. If such a model works worse for some groups, the extra care is distributed unequally.</p>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="circle-help"></i></span>Problem Statement</h2></div>
+    <p class="small">Can we predict 30-day readmission of patients with diabetes from data available at discharge, on a strongly imbalanced dataset, while measuring and reducing differences in error rates between age, race and gender groups?</p>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="flag"></i></span>Project Objectives</h2></div>
+    <ul class="explain-list small">
+      <li><i data-lucide="check" class="icon-sm"></i>Build and audit prediction models with accuracy of at least {{ criteria.min_accuracy|pct(0) }} (course requirement).</li>
+      <li><i data-lucide="check" class="icon-sm"></i>Measure group fairness with several complementary metrics.</li>
+      <li><i data-lucide="check" class="icon-sm"></i>Compare pre-, in- and post-processing mitigation, selected on validation only.</li>
+      <li><i data-lucide="check" class="icon-sm"></i>Serve the final model transparently, with explanations and limits.</li>
+    </ul>
+  </section>
+</div>
+
+<section class="mt-3" id="clinicalImpact">
+  <div class="section-title"><h2>Clinical &amp; Ethical Impact</h2><span class="tiny muted">What a wrong prediction means for a patient, and why fairness is measured on errors</span></div>
+  <div class="alert warn"><i data-lucide="triangle-alert"></i>
+    <div><strong>Educational and research prototype, not clinically validated.</strong> The consequences below describe what such errors could mean if a similar system guided follow-up care. This application must not be used for medical decisions.</div></div>
+
+  <section class="card mt-2">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="hospital"></i></span>The Medical Problem</h2></div>
+    <p class="small">Patients with diabetes often live with other chronic conditions and complex medication plans, and the weeks after discharge are a vulnerable period. A return to hospital within 30 days can signal a complication, unstable blood glucose or a gap in follow-up care. Identifying patients at risk before they leave could help a care team offer a follow-up call, a medication review or an early clinic visit. The model's prediction would decide who is considered for that support, so its mistakes matter.</p>
+  </section>
+
+  <div class="grid g-2 mt-2">
+    <section class="card" id="impactFN">
+      <div class="card-head"><h2><span class="card-icon"><i data-lucide="user-x"></i></span>False Negative (FN): a missed patient</h2></div>
+      <p class="small"><b>The model does not flag a patient who is readmitted within 30 days.</b></p>
+      <ul class="explain-list small">
+        <li><i data-lucide="x" class="icon-sm"></i><div>The patient may go home without the extra follow-up they needed.</div></li>
+        <li><i data-lucide="x" class="icon-sm"></i><div>Deterioration may be noticed late, and the patient may return in a worse condition.</div></li>
+        <li><i data-lucide="x" class="icon-sm"></i><div>An unflagged result can give staff false reassurance.</div></li>
+      </ul>
+    </section>
+    <section class="card" id="impactFP">
+      <div class="card-head"><h2><span class="card-icon"><i data-lucide="bell-ring"></i></span>False Positive (FP): an unnecessary alert</h2></div>
+      <p class="small"><b>The model flags a patient who is not readmitted within 30 days.</b></p>
+      <ul class="explain-list small">
+        <li><i data-lucide="minus" class="icon-sm"></i><div>Staff time and follow-up capacity go to a patient who did not need them, possibly at another patient's expense.</div></li>
+        <li><i data-lucide="minus" class="icon-sm"></i><div>The patient may experience worry, extra appointments or being labelled "high risk".</div></li>
+        <li><i data-lucide="minus" class="icon-sm"></i><div>Too many false alerts can lead staff to ignore the real ones.</div></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="grid g-2 mt-2">
+    <section class="card">
+      <div class="card-head"><h2><span class="card-icon"><i data-lucide="heart-pulse"></i></span>Why FN Is Treated as More Dangerous</h2></div>
+      <p class="small">In this project a flag would lead to supportive follow-up, not to an invasive treatment. The usual cost of an FP is therefore time, resources and worry, while an FN can leave a serious deterioration undetected and is harder to correct afterwards. This is an ethical judgement for this use case, not a general medical rule: if a flag triggered a risky intervention, the balance could change.</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2><span class="card-icon"><i data-lucide="target"></i></span>Recall vs. the Accuracy Requirement</h2></div>
+      <p class="small"><b>Recall</b> is the medically important measure here: the share of actual readmissions that the model detects (1 − FNR). <b>Accuracy</b> is the course lecturer's requirement for the project: the share of all decisions that are correct. Most patients are not readmitted, so a model can score high accuracy while missing nearly everyone who is. Raising accuracy usually means flagging fewer patients, which lowers recall. We therefore always report both, and accuracy alone is never presented as evidence of clinical value.</p>
+      {% if price %}<div class="table-wrap mt-1"><table class="tbl compact" id="ethicalPrice"><thead><tr><th>Test set</th><th class="num">Accuracy</th><th class="num">Recall</th><th class="num">FN</th><th class="num">FP</th></tr></thead><tbody>
+        <tr><td>Previous LightGBM Model</td><td class="num">{{ price.test.previous.accuracy|pct }}</td><td class="num">{{ price.test.previous.recall|pct }}</td><td class="num">{{ price.test.previous.FN|num(0) }}</td><td class="num">{{ price.test.previous.FP|num(0) }}</td></tr>
+        <tr class="highlight"><td><b>Final model</b></td><td class="num">{{ price.test.final.accuracy|pct }}</td><td class="num">{{ price.test.final.recall|pct }}</td><td class="num">{{ price.test.final.FN|num(0) }}</td><td class="num">{{ price.test.final.FP|num(0) }}</td></tr>
+      </tbody></table></div>
+      <p class="small"><b>The price of our choice:</b> meeting the accuracy requirement means {{ price.test.more_missed|num(0) }} more missed readmissions (of {{ price.test.readmissions|num(0) }}) than the previous LightGBM model, in exchange for {{ price.test.fewer_false_alerts|num(0) }} fewer false alerts. Since a missed patient is the more serious error, this is a choice made for the course requirement, not a medical preference.</p>{% endif %}
+    </section>
+  </div>
+
+  <div class="grid g-2 mt-2">
+    <section class="card">
+      <div class="card-head"><h2><span class="card-icon"><i data-lucide="scale"></i></span>From Error Types to Equalized Odds</h2></div>
+      <p class="small">Both errors carry a cost, so the main fairness metric has to cover both. <b>Equalized Odds</b> compares the true positive rate (TPR = 1 − FNR) and the false positive rate (FPR) between groups. A small gap means that patients who will be readmitted have a similar chance of being detected, and patients who will not have a similar chance of an unnecessary alert, whatever their age, race or gender. Because FN is the more serious error, the TPR gap (Equal Opportunity) is also reported separately.</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2><span class="card-icon"><i data-lucide="users"></i></span>How Unequal Errors Harm Groups</h2></div>
+      <p class="small">If the FNR is higher in one group, its members are missed more often and receive less preventive support, even when overall performance looks good. If the FPR is higher, that group carries more unnecessary alerts. Such gaps can deepen existing health inequalities. Small groups are especially exposed: their errors barely change the overall score, and their rates are measured with more uncertainty. Equal rates are not sufficient either, because a gap can also close by making results worse for one group.</p>
+    </section>
+  </div>
+</section>
+
+<div class="grid g-2 mt-3">
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="database"></i></span>Dataset Source</h2></div>
+    <dl class="kv">
+      <dt>Dataset</dt><dd><a href="{{ dataset.url }}" target="_blank" rel="noopener">{{ dataset.name }}</a></dd>
+      <dt>Source</dt><dd>{{ dataset.source }}</dd>
+      <dt>Reference</dt><dd>{{ dataset.citation }}</dd>
+      <dt>Size</dt><dd>{{ dataset.original_records|num(0) if dataset.original_records else 'Not available' }} encounters → {{ dataset.cleaned_records|num(0) if dataset.cleaned_records else 'n/a' }} after cleaning</dd>
+      <dt>Target</dt><dd><code>{{ dataset.target }}</code> = readmitted {{ dataset.positive_label }} days</dd>
+      <dt>Protected attributes</dt><dd>{{ dataset.protected|join(', ') }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="brain-circuit"></i></span>Machine Learning Models</h2></div>
+    <p class="small">Stage-B candidates, trained with and without the protected attributes as inputs:</p>
+    {% for fam in models_trained %}<div class="row" style="margin-bottom:6px"><span class="tiny muted" style="min-width:150px">{{ fam.family }} ({{ fam.n }})</span>{% for m in fam.models %}<span class="badge teal">{{ m }}</span>{% endfor %}</div>
+    {% else %}<span class="muted small">Not available</span>{% endfor %}
+    <p class="small mt-2">All preprocessing is fitted inside a pipeline on training data only; hyperparameters were tuned by patient-grouped cross-validation inside the training split. Selected base model (stage B): {{ base.model if base else 'n/a' }}. Final model: {{ final.model_type if final else 'n/a' }} + {{ final.approach if final else '' }}, without protected attributes as inputs.</p>
+  </section>
+</div>
+
+<div class="grid g-2 mt-3">
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="scale"></i></span>Fairness Metrics</h2></div>
+    <div class="table-wrap"><table class="tbl"><tbody>
+      {% for m in metrics %}<tr><td class="nowrap"><b>{{ m.label }}</b></td><td class="small">{{ m.help }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <p class="tiny muted mt-1">Computed per attribute over all groups and over stable groups (≥ {{ criteria.min_pos_stable }} positives and ≥ {{ criteria.min_neg_stable }} negatives; “stable” refers to the number of cases only, not to proven statistical stability), with confidence intervals, and cross-checked against Fairlearn.</p>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="sliders-horizontal"></i></span>Mitigation Techniques</h2></div>
+    <div class="table-wrap"><table class="tbl"><tbody>
+      {% for r in comparison %}<tr class="{{ 'highlight' if r.final_model }}"><td><b>{{ r.name }}</b>{% if r.final_model %} <span class="badge dark">Final</span>{% endif %}</td><td>{{ category_badge(r.method, r.category) }}</td></tr>
+      {% else %}<tr><td class="muted">Not available</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+
+<section class="card mt-3">
+  <div class="card-head"><div><h2><span class="card-icon"><i data-lucide="network"></i></span>System Architecture</h2>
+    <p>How a prediction request flows through the application</p></div></div>
+  <div class="arch">
+    {% set nodes = [
+      ("monitor-smartphone", "Frontend", "Jinja2 + Chart.js, multi-step form", false),
+      ("server", "Flask Backend", "webapp.py · routes & API", false),
+      ("cpu", "Prediction Service", "service.py · validation", false),
+      ("brain-circuit", "Trained " ~ (final.model_type.split(' (')[0] if final else "") ~ " Model", "final_model.joblib", true),
+      ("sliders-horizontal", final.approach if final else "Decision rule", "threshold per age group" if final and final.group_thresholds else "one threshold for all patients", true),
+      ("sparkles", "Prediction & Explanation", "decision + TreeSHAP", false),
+    ] %}
+    {% for icon, title, sub, em in nodes %}
+    <div class="arch-node {{ 'em' if em }}"><span class="card-icon"><i data-lucide="{{ icon }}"></i></span><strong>{{ title }}</strong><span>{{ sub }}</span></div>
+    {% if not loop.last %}<div class="arch-arrow"><i data-lucide="arrow-right"></i></div>{% endif %}
+    {% endfor %}
+  </div>
+  <p class="tiny muted mt-2">Research pages are read from <code>outputs/tables</code> by <code>results.py</code>. The application never retrains, re-selects or re-thresholds the model.</p>
+</section>
+
+<div class="grid g-2 mt-3">
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="heart-handshake"></i></span>Ethical Considerations</h2></div>
+    <ul class="explain-list small">
+      <li><i data-lucide="shield-check" class="icon-sm"></i><div>Race and gender are not model inputs; they are used only to audit fairness. This does not remove bias, since other inputs can act as proxies.</div></li>
+      {% if final and final.group_thresholds %}<li><i data-lucide="users" class="icon-sm"></i><div>The final model uses age at decision time (one threshold per age group). This trades formal "blindness" for smaller error-rate gaps, and is disclosed.</div></li>{% endif %}
+      <li><i data-lucide="target" class="icon-sm"></i><div>Accuracy and fairness decide which model is used; recall has no minimum. On imbalanced data this means few patients are flagged and most readmissions are missed; the trade-off is stated wherever results are shown.</div></li>
+      <li><i data-lucide="scale" class="icon-sm"></i><div>Fairness metrics can conflict; improving one can worsen another. All results, including regressions, are reported.</div></li>
+      <li><i data-lucide="eye" class="icon-sm"></i><div>Transparency: every prediction shows the score, the threshold, the rule and a TreeSHAP explanation.</div></li>
+      <li><i data-lucide="stethoscope" class="icon-sm"></i><div>No diagnosis and no treatment recommendation. Output is a research screening flag.</div></li>
+    </ul>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2><span class="card-icon"><i data-lucide="triangle-alert"></i></span>Research Limitations</h2></div>
+    <ul class="explain-list small">
+      <li><i data-lucide="x" class="icon-sm"></i><div>Data from US hospitals in 1999–2008; may not transfer to other populations or periods.</div></li>
+      <li><i data-lucide="x" class="icon-sm"></i><div>Moderate discrimination (test ROC-AUC {{ final.test.roc_auc|num if final else 'n/a' }}, PR-AUC {{ final.test.pr_auc|num if final else 'n/a' }}) and low precision ({{ final.test.precision|pct if final else 'n/a' }}).</div></li>
+      {% if final and final.test_meets_criteria == false %}<li><i data-lucide="x" class="icon-sm"></i><div>{% if final.requirements_note %}<b>{{ final.requirements_note }}</b> The model and thresholds were locked before the test evaluation and were not changed afterwards.{% else %}{{ final.test_note }}{% endif %}</div></li>{% endif %}
+      <li><i data-lucide="x" class="icon-sm"></i><div>The requirements (accuracy ≥ {{ criteria.min_accuracy|pct(0) }}, Equalized Odds gap ≤ {{ criteria.max_eo|num(2) }}, balanced accuracy ≥ {{ criteria.min_balanced_accuracy|num(2) }}) are project criteria, not a clinical standard. They were changed more than once after earlier results had been seen, so the choice is exploratory.</div></li>
+      <li><i data-lucide="x" class="icon-sm"></i><div>Small groups (e.g. Asian, Other) have too few cases for reliable rates; race 'Unknown' is missing data.</div></li>
+      <li><i data-lucide="x" class="icon-sm"></i><div>Test results of earlier project versions were seen before this model was selected, so the test set is not fully independent and test comparisons are exploratory. Every choice used validation data only.</div></li>
+      <li><i data-lucide="x" class="icon-sm"></i><div>The final model finds only {{ final.test.recall_TPR|pct if final else 'n/a' }} of the readmissions in the test set. A model that flags nobody scores higher accuracy than it ({{ final.test.accuracy|pct if final else 'n/a' }}) but detects no readmission.</div></li>
+      <li><i data-lucide="x" class="icon-sm"></i><div>Group gaps are observational associations, not proof of causation or discrimination. The prototype is not clinically validated.</div></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+option,model,identity_step,same_scores,problem,errors,same_decisions,shap_adds_up,form,about,samples,extra_inputs,size_MB
+previous recommendation (85.5%),catboost_tuned_without_fe,False,True,AttributeError: 'str' object has no attribute 'transform',,,,,,,,
+previous recommendation (85.5%),catboost_tuned_without_fe,True,True,,0.0,True,True,200.0,200.0,3.0,['prior_encounters_in_data'],1.0
+"max accuracy, BA>=0.55, EO<=0.1",catboost_tuned_without_fe,True,True,,0.0,True,True,200.0,200.0,3.0,['prior_encounters_in_data'],1.0
+"max accuracy, BA>=0.55, EO<=0.05",ens_stack_cat_lgbm_xgb,True,True,,0.0,True,True,200.0,200.0,3.0,['prior_encounters_in_data'],3.3
+"max accuracy, BA>=0.55, EO<=0.05 (CatBoost)",catboost_tuned_without_fe,True,True,,0.0,True,True,200.0,200.0,3.0,['prior_encounters_in_data'],1.0
+"max accuracy, BA>=0.555, EO<=0.1",ens_stack_all4,True,True,ValueError: no TreeSHAP explanation for RandomForestClassifier,,,,,,,,
+"max accuracy, BA>=0.555, EO<=0.1 (CatBoost)",catboost_tuned_without_fe,True,True,,0.0,True,True,200.0,200.0,3.0,['prior_encounters_in_data'],1.0
+"max accuracy, BA>=0.555, EO<=0.05",ens_stack_all4,True,True,ValueError: no TreeSHAP explanation for RandomForestClassifier,,,,,,,,
+"max accuracy, BA>=0.555, EO<=0.05 (CatBoost)",catboost_tuned_without_fe,True,True,,0.0,True,True,200.0,200.0,3.0,['prior_encounters_in_data'],1.0
+"max accuracy, BA>=0.56, EO<=0.1",catboost_tuned_without_fe,True,True,,0.0,True,True,200.0,200.0,3.0,['prior_encounters_in_data'],1.0
+"max accuracy, BA>=0.56, EO<=0.05",catboost_tuned_without_fe,True,True,,0.0,True,True,200.0,200.0,3.0,['prior_encounters_in_data'],1.0

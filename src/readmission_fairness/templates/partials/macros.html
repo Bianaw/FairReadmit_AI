@@ -1,0 +1,36 @@
+{# Reusable UI pieces. A value of None renders as "Not available". #}
+
+{% macro kpi(label, value, icon, sub=None, text=False, delta=None, delta_tone='neutral', delta_icon=None) -%}
+<div class="card kpi">
+  <div class="kpi-top">
+    <span class="kpi-label">{{ label }}</span>
+    <span class="card-icon"><i data-lucide="{{ icon }}"></i></span>
+  </div>
+  {% if value is none %}
+  <div class="kpi-value na">Not available</div>
+  {% else %}
+  <div class="kpi-value {{ 'text' if text }}">{{ value }}</div>
+  {% endif %}
+  {% if delta %}<div><span class="delta {{ delta_tone }}">{% if delta_icon %}<i data-lucide="{{ delta_icon }}"></i>{% endif %}{{ delta }}</span></div>{% endif %}
+  {% if sub %}<div class="kpi-sub">{{ sub }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro category_badge(method, label) -%}
+<span class="badge cat-{{ method }}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro caption(text, icon='info') -%}
+<div class="chart-caption"><i data-lucide="{{ icon }}"></i><span>{{ text }}</span></div>
+{%- endmacro %}
+
+{% macro split_toggle(id, default='test') -%}
+<div class="seg" id="{{ id }}" role="group" aria-label="Data split">
+  <button type="button" data-value="validation" class="{{ 'on' if default == 'validation' }}">Validation</button>
+  <button type="button" data-value="test" class="{{ 'on' if default == 'test' }}">Test</button>
+</div>
+{%- endmacro %}
+
+{% macro series_legend() -%}
+<div class="legend"><span><i style="background:var(--series-baseline)"></i>Baseline Model</span><span><i style="background:var(--series-final)"></i>Final Model</span></div>
+{%- endmacro %}

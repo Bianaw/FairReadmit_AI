@@ -1,0 +1,246 @@
+pytest -v -rs, run 2026-12-27 (Python 3.12.6, Windows) in four parallel parts.
+Total: 172 passed, 0 failed, 0 skipped.
+
+######## part 1
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\ASUS\Documents\diabetes-fairness\.venv\Scripts\python.exe
+rootdir: C:\Users\ASUS\Documents\diabetes-fairness
+configfile: pytest.ini
+collecting ... collected 54 items
+
+tests/test_app.py::test_loaded_model_matches_stage_c_selection PASSED    [  1%]
+tests/test_app.py::test_same_score_and_decision_as_stage_c_rule PASSED   [  3%]
+tests/test_app.py::test_explanation_adds_up_to_the_score PASSED          [  5%]
+tests/test_app.py::test_age_changes_only_the_threshold PASSED            [  7%]
+tests/test_app.py::test_race_and_gender_are_ignored PASSED               [  9%]
+tests/test_app.py::test_invalid_input_is_rejected[change0-age] PASSED    [ 11%]
+tests/test_app.py::test_invalid_input_is_rejected[change1-time_in_hospital] PASSED [ 12%]
+tests/test_app.py::test_invalid_input_is_rejected[change2-num_medications] PASSED [ 14%]
+tests/test_app.py::test_invalid_input_is_rejected[change3-number_inpatient] PASSED [ 16%]
+tests/test_app.py::test_invalid_input_is_rejected[change4-medical_specialty] PASSED [ 18%]
+tests/test_app.py::test_invalid_input_is_rejected[change5-insulin] PASSED [ 20%]
+tests/test_app.py::test_model_card_reads_stage_c_numbers PASSED          [ 22%]
+tests/test_app.py::test_form_page PASSED                                 [ 24%]
+tests/test_app.py::test_form_submit_shows_result PASSED                  [ 25%]
+tests/test_app.py::test_form_submit_invalid_returns_400 PASSED           [ 27%]
+tests/test_app.py::test_api_predict PASSED                               [ 29%]
+tests/test_app.py::test_api_model_info PASSED                            [ 31%]
+tests/test_data.py::test_target_definition PASSED                        [ 33%]
+tests/test_data.py::test_target_rejects_unknown_labels PASSED            [ 35%]
+tests/test_data.py::test_invalid_gender_removed_and_logged PASSED        [ 37%]
+tests/test_data.py::test_expired_and_hospice_removed PASSED              [ 38%]
+tests/test_data.py::test_every_removed_row_is_logged PASSED              [ 40%]
+tests/test_data.py::test_repeat_patients_are_kept PASSED                 [ 42%]
+tests/test_data.py::test_dropped_columns PASSED                          [ 44%]
+tests/test_data.py::test_missing_report_counts_question_marks PASSED     [ 46%]
+tests/test_data.py::test_none_is_a_category_not_missing PASSED           [ 48%]
+tests/test_data.py::test_no_missing_markers_left_in_features PASSED      [ 50%]
+tests/test_data.py::test_unknown_race_is_explicit PASSED                 [ 51%]
+tests/test_data.py::test_icd9_grouping PASSED                            [ 53%]
+tests/test_data.py::test_features_exclude_ids_and_label PASSED           [ 55%]
+tests/test_data.py::test_features_without_protected PASSED               [ 57%]
+tests/test_data.py::test_split_has_no_patient_overlap PASSED             [ 59%]
+tests/test_data.py::test_split_is_reproducible PASSED                    [ 61%]
+tests/test_data.py::test_overlap_check_detects_leak PASSED               [ 62%]
+tests/test_data.py::test_real_split_proportions_and_no_overlap PASSED    [ 64%]
+tests/test_data.py::test_real_cleaning_counts PASSED                     [ 66%]
+tests/test_data.py::test_checksum_checked_when_file_already_exists PASSED [ 68%]
+tests/test_data.py::test_real_file_checksum PASSED                       [ 70%]
+tests/test_data.py::test_missing_after_cleaning_split_into_unhandled_and_recoded PASSED [ 72%]
+tests/test_group_comparison.py::test_roles_follow_actual_record_counts PASSED [ 74%]
+tests/test_group_comparison.py::test_unknown_race_is_never_a_compared_group PASSED [ 75%]
+tests/test_group_comparison.py::test_values_equal_the_stage_c_files[validation] PASSED [ 77%]
+tests/test_group_comparison.py::test_values_equal_the_stage_c_files[test] PASSED [ 79%]
+tests/test_group_comparison.py::test_combined_minority_row_is_the_sum_of_its_groups PASSED [ 81%]
+tests/test_group_comparison.py::test_unstable_groups_are_flagged PASSED  [ 83%]
+tests/test_group_comparison.py::test_fairness_page_shows_the_section PASSED [ 85%]
+tests/test_metrics.py::test_classification_metrics_known_values PASSED   [ 87%]
+tests/test_metrics.py::test_undefined_metrics_are_nan_not_zero PASSED    [ 88%]
+tests/test_metrics.py::test_by_group_and_gaps PASSED                     [ 90%]
+tests/test_metrics.py::test_matches_fairlearn PASSED                     [ 92%]
+tests/test_metrics.py::test_small_and_unknown_groups_flagged_unstable PASSED [ 94%]
+tests/test_metrics.py::test_not_enough_stable_groups_gives_nan_and_note PASSED [ 96%]
+tests/test_metrics.py::test_gap_ignores_groups_where_metric_undefined PASSED [ 98%]
+tests/test_metrics.py::test_wilson_ci_contains_estimate PASSED           [100%]
+
+============================== warnings summary ===============================
+tests/test_data.py::test_split_has_no_patient_overlap
+tests/test_data.py::test_split_is_reproducible
+tests/test_data.py::test_split_is_reproducible
+tests/test_data.py::test_overlap_check_detects_leak
+  C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\model_selection\_split.py:1024: UserWarning: The least populated class in y has only 4 members, which is less than n_splits=5.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 54 passed, 4 warnings in 70.25s (0:01:10) ==================
+
+######## part 2
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\ASUS\Documents\diabetes-fairness\.venv\Scripts\python.exe
+rootdir: C:\Users\ASUS\Documents\diabetes-fairness
+configfile: pytest.ini
+collecting ... collected 68 items
+
+tests/test_improvement.py::test_engineered_features_are_row_wise_and_target_free PASSED [  1%]
+tests/test_improvement.py::test_prior_encounters_counts_own_earlier_encounters_only PASSED [  2%]
+tests/test_improvement.py::test_split_unchanged_by_engineered_columns PASSED [  4%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[logreg-None] PASSED [  5%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[xgboost-None] PASSED [  7%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[xgboost-target] PASSED [  8%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[lightgbm-None] PASSED [ 10%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[lightgbm-onehot] PASSED [ 11%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[catboost-None] PASSED [ 13%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[random_forest-None] PASSED [ 14%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[extra_trees-None] PASSED [ 16%]
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[dummy_most_frequent-None] PASSED [ 17%]
+tests/test_improvement.py::test_search_space_keeps_python_types PASSED   [ 19%]
+tests/test_improvement.py::test_threshold_table_matches_classification_metrics PASSED [ 20%]
+tests/test_improvement.py::test_scenarios_respect_their_constraints PASSED [ 22%]
+tests/test_improvement.py::test_ece_is_zero_for_perfect_calibration PASSED [ 23%]
+tests/test_models.py::test_predictions_are_valid_probabilities[True-logreg] PASSED [ 25%]
+tests/test_models.py::test_predictions_are_valid_probabilities[True-xgboost] PASSED [ 26%]
+tests/test_models.py::test_predictions_are_valid_probabilities[False-logreg] PASSED [ 27%]
+tests/test_models.py::test_predictions_are_valid_probabilities[False-xgboost] PASSED [ 29%]
+tests/test_models.py::test_preprocessing_fitted_on_train_only PASSED     [ 30%]
+tests/test_models.py::test_accuracy_first_threshold_is_the_exact_maximum PASSED [ 32%]
+tests/test_models.py::test_accuracy_first_threshold_guard_not_met PASSED [ 33%]
+tests/test_models.py::test_history_rule_v3_still_reproducible PASSED     [ 35%]
+tests/test_models.py::test_best_f1_threshold_in_grid PASSED              [ 36%]
+tests/test_models.py::test_baseline_selection_uses_validation_tables_only PASSED [ 38%]
+tests/test_webui.py::test_every_page_renders_with_shared_layout[/-Dashboard] PASSED [ 39%]
+tests/test_webui.py::test_every_page_renders_with_shared_layout[/predict-Patient Prediction] PASSED [ 41%]
+tests/test_webui.py::test_every_page_renders_with_shared_layout[/fairness-Algorithmic Fairness Analysis] PASSED [ 42%]
+tests/test_webui.py::test_every_page_renders_with_shared_layout[/models-Model Comparison] PASSED [ 44%]
+tests/test_webui.py::test_every_page_renders_with_shared_layout[/dataset-Dataset Analysis] PASSED [ 45%]
+tests/test_webui.py::test_every_page_renders_with_shared_layout[/about-About the Project] PASSED [ 47%]
+tests/test_webui.py::test_static_urls_are_versioned_and_templates_reload PASSED [ 48%]
+tests/test_webui.py::test_static_assets_are_served PASSED                [ 50%]
+tests/test_webui.py::test_no_hebrew_left_in_the_interface PASSED         [ 51%]
+tests/test_webui.py::test_form_asks_for_exactly_the_model_inputs PASSED  [ 52%]
+tests/test_webui.py::test_form_has_four_steps_in_the_requested_order PASSED [ 54%]
+tests/test_webui.py::test_empty_form_has_no_hidden_defaults PASSED       [ 55%]
+tests/test_webui.py::test_medication_groups_cover_every_medication_once PASSED [ 57%]
+tests/test_webui.py::test_sample_patients_are_complete_and_valid PASSED  [ 58%]
+tests/test_webui.py::test_sample_prefill_is_labelled_as_synthetic PASSED [ 60%]
+tests/test_webui.py::test_sample_result_is_computed_by_the_model[A] PASSED [ 61%]
+tests/test_webui.py::test_sample_result_is_computed_by_the_model[B] PASSED [ 63%]
+tests/test_webui.py::test_sample_result_is_computed_by_the_model[C] PASSED [ 64%]
+tests/test_webui.py::test_samples_show_different_outcomes PASSED         [ 66%]
+tests/test_webui.py::test_invalid_submission_keeps_values_and_marks_fields PASSED [ 67%]
+tests/test_webui.py::test_edit_returns_to_the_form_with_the_values PASSED [ 69%]
+tests/test_webui.py::test_result_page_explains_the_decision PASSED       [ 70%]
+tests/test_webui.py::test_dashboard_numbers_come_from_the_output_files PASSED [ 72%]
+tests/test_webui.py::test_models_page_lists_every_approach_and_marks_the_final_one PASSED [ 73%]
+tests/test_webui.py::test_fairness_page_reports_regressions_too PASSED   [ 75%]
+tests/test_webui.py::test_missing_result_files_show_not_available PASSED [ 76%]
+tests/test_webui.py::test_research_pages_work_without_the_model PASSED   [ 77%]
+tests/test_webui.py::test_templates_contain_no_research_numbers PASSED   [ 79%]
+tests/test_webui.py::test_about_page_explains_the_clinical_and_ethical_impact PASSED [ 80%]
+tests/test_webui.py::test_fairness_page_explains_fn_fp_fnr_fpr PASSED    [ 82%]
+tests/test_webui.py::test_parameter_experiments_match_the_catboost_result_files PASSED [ 83%]
+tests/test_webui.py::test_threshold_search_rows_are_the_locked_model PASSED [ 85%]
+tests/test_webui.py::test_parameter_experiments_need_the_locked_model PASSED [ 86%]
+tests/test_webui.py::test_parameter_experiments_section PASSED           [ 88%]
+tests/test_webui.py::test_age_group_is_shown_as_30_59 PASSED             [ 89%]
+tests/test_webui.py::test_requirements_verdict_is_split_between_validation_and_test PASSED [ 91%]
+tests/test_webui.py::test_wording_corrections PASSED                     [ 92%]
+tests/test_webui.py::test_prior_encounters_use_no_future_records PASSED  [ 94%]
+tests/test_webui.py::test_five_sampling_ratios_per_method PASSED         [ 95%]
+tests/test_webui.py::test_learning_rates_match_the_stored_search PASSED  [ 97%]
+tests/test_webui.py::test_default_learning_rate_is_the_one_in_the_code PASSED [ 98%]
+tests/test_webui.py::test_learning_rate_section PASSED                   [100%]
+
+============================== warnings summary ===============================
+tests/test_improvement.py: 11 warnings
+tests/test_models.py: 1 warning
+  C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\model_selection\_split.py:1024: UserWarning: The least populated class in y has only 4 members, which is less than n_splits=5.
+    warnings.warn(
+
+tests/test_improvement.py::test_every_estimator_fits_and_predicts[xgboost-target]
+  C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\preprocessing\_target_encoder.py:342: FutureWarning: `TargetEncoder.shuffle` and `TargetEncoder.random_state` are deprecated in version 1.9 and will be removed in version 1.11. Pass a cross-validation generator as `cv` argument to specify the shuffling behaviour instead.
+    warnings.warn(
+
+tests/test_models.py::test_predictions_are_valid_probabilities[True-logreg]
+tests/test_models.py::test_predictions_are_valid_probabilities[False-logreg]
+tests/test_models.py::test_preprocessing_fitted_on_train_only
+  C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\linear_model\_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+    warnings.warn(depr_msg, FutureWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 68 passed, 16 warnings in 97.01s (0:01:37) ==================
+
+######## part 3
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\ASUS\Documents\diabetes-fairness\.venv\Scripts\python.exe
+rootdir: C:\Users\ASUS\Documents\diabetes-fairness
+configfile: pytest.ini
+collecting ... collected 31 items
+
+tests/test_mitigation.py::test_group_key_intersection PASSED             [  3%]
+tests/test_mitigation.py::test_reweighing_makes_label_independent_of_group[False] PASSED [  6%]
+tests/test_mitigation.py::test_reweighing_makes_label_independent_of_group[True] PASSED [  9%]
+tests/test_mitigation.py::test_resample_hits_cell_targets_and_keeps_rows[False] PASSED [ 12%]
+tests/test_mitigation.py::test_resample_hits_cell_targets_and_keeps_rows[True] PASSED [ 16%]
+tests/test_mitigation.py::test_resample_is_reproducible PASSED           [ 19%]
+tests/test_mitigation.py::test_apply_group_thresholds PASSED             [ 22%]
+tests/test_mitigation.py::test_group_accuracy_rule_per_group PASSED      [ 25%]
+tests/test_mitigation.py::test_exact_search_equals_brute_force PASSED    [ 29%]
+tests/test_mitigation.py::test_group_thresholds_exact_raises_when_criteria_impossible PASSED [ 32%]
+tests/test_mitigation.py::test_threshold_optimizer_accepts_float32_model PASSED [ 35%]
+tests/test_mitigation.py::test_representative_of_every_approach PASSED   [ 38%]
+tests/test_mitigation.py::test_stage_c_selection_used_validation_only PASSED [ 41%]
+tests/test_mitigation.py::test_real_reference_baseline_reproduced PASSED [ 45%]
+tests/test_mitigation.py::test_random_oversample_only_adds_positives[0.3] PASSED [ 48%]
+tests/test_mitigation.py::test_random_oversample_only_adds_positives[0.5] PASSED [ 51%]
+tests/test_mitigation.py::test_random_oversample_only_adds_positives[0.7] PASSED [ 54%]
+tests/test_mitigation.py::test_random_oversample_only_adds_positives[0.85] PASSED [ 58%]
+tests/test_mitigation.py::test_random_oversample_only_adds_positives[1.0] PASSED [ 61%]
+tests/test_mitigation.py::test_random_undersample_only_drops_negatives[0.3] PASSED [ 64%]
+tests/test_mitigation.py::test_random_undersample_only_drops_negatives[0.5] PASSED [ 67%]
+tests/test_mitigation.py::test_random_undersample_only_drops_negatives[0.7] PASSED [ 70%]
+tests/test_mitigation.py::test_random_undersample_only_drops_negatives[0.85] PASSED [ 74%]
+tests/test_mitigation.py::test_random_undersample_only_drops_negatives[1.0] PASSED [ 77%]
+tests/test_mitigation.py::test_class_resampling_rejects_bad_ratio PASSED [ 80%]
+tests/test_mitigation.py::test_distribution_counts_rows PASSED           [ 83%]
+tests/test_mitigation.py::test_final_selection_rule PASSED               [ 87%]
+tests/test_mitigation.py::test_saved_final_model_matches_validation_rule PASSED [ 90%]
+tests/test_mitigation.py::test_final_model_equals_the_locked_selection PASSED [ 93%]
+tests/test_mitigation.py::test_every_method_was_applied_to_the_final_base_algorithm PASSED [ 96%]
+tests/test_mitigation.py::test_locked_scores_and_decisions_reproduced_on_validation PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_mitigation.py::test_reweighing_makes_label_independent_of_group[False]
+  C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\model_selection\_split.py:1024: UserWarning: The least populated class in y has only 4 members, which is less than n_splits=5.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 31 passed, 1 warning in 201.91s (0:03:21) ==================
+
+######## part 4
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\ASUS\Documents\diabetes-fairness\.venv\Scripts\python.exe
+rootdir: C:\Users\ASUS\Documents\diabetes-fairness
+configfile: pytest.ini
+collecting ... collected 19 items
+
+tests/test_model_search.py::test_base_model_follows_the_validation_rule PASSED [  5%]
+tests/test_model_search.py::test_one_threshold_of_the_base_model_follows_the_rule PASSED [ 10%]
+tests/test_model_search.py::test_dummy_reference_is_reported PASSED      [ 15%]
+tests/test_model_search.py::test_every_candidate_has_validation_and_test_reports PASSED [ 21%]
+tests/test_model_search.py::test_classical_xgboost_reproduces_version_1 PASSED [ 26%]
+tests/test_model_search.py::test_goal_table_covers_the_dummy PASSED      [ 31%]
+tests/test_model_search.py::test_scenarios_use_validation_thresholds_on_test PASSED [ 36%]
+tests/test_model_search.py::test_final_model_is_built_on_the_selected_base PASSED [ 42%]
+tests/test_model_search.py::test_earlier_versions_archived_unchanged PASSED [ 47%]
+tests/test_model_search.py::test_version_3_archived_unchanged PASSED     [ 52%]
+tests/test_model_search.py::test_no_active_code_uses_the_old_criterion PASSED [ 57%]
+tests/test_model_search.py::test_no_page_shows_the_old_targets PASSED    [ 63%]
+tests/test_model_search.py::test_engineered_inputs_match_the_dataset_features PASSED [ 68%]
+tests/test_model_search.py::test_models_page_shows_the_four_sections PASSED [ 73%]
+tests/test_model_search.py::test_every_element_models_js_needs_is_in_the_page PASSED [ 78%]
+tests/test_model_search.py::test_algorithm_table_uses_eligible_models_only PASSED [ 84%]
+tests/test_model_search.py::test_prior_encounters_matches_its_training_definition PASSED [ 89%]
+tests/test_model_search.py::test_prior_encounters_range_covers_the_data PASSED [ 94%]
+tests/test_model_search.py::test_app_decides_like_the_research_code_on_real_patients PASSED [100%]
+
+======================== 19 passed in 75.41s (0:01:15) ========================

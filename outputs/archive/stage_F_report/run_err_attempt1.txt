@@ -1,0 +1,53 @@
+Traceback (most recent call last):
+  File "C:\Users\ASUS\Documents\diabetes-fairness\scripts\05_model_improvement.py", line 586, in <module>
+    main()
+  File "C:\Users\ASUS\Documents\diabetes-fairness\scripts\05_model_improvement.py", line 355, in main
+    cc.fit(train[nb_cols], train[C.TARGET])
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 1403, in wrapper
+    return fit_method(estimator, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\calibration.py", line 547, in fit
+    self.calibrated_classifiers_ = parallel(
+                                   ^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\utils\parallel.py", line 93, in __call__
+    return super().__call__(iterable_with_config_and_warning_filters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\joblib\parallel.py", line 2012, in __call__
+    return output if self.return_generator else list(output)
+                                                ^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\joblib\parallel.py", line 1937, in _get_sequential_output
+    for func, args, kwargs in iterable:
+                              ^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\utils\parallel.py", line 91, in <genexpr>
+    for delayed_func, args, kwargs in iterable
+                                      ^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\calibration.py", line 549, in <genexpr>
+    clone(estimator),
+    ^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 96, in clone
+    return estimator.__sklearn_clone__()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 445, in __sklearn_clone__
+    return _clone_parametrized(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 129, in _clone_parametrized
+    new_object_params[name] = clone(param, safe=False)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 97, in clone
+    return _clone_parametrized(estimator, safe=safe)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 107, in _clone_parametrized
+    return estimator_type([clone(e, safe=safe) for e in estimator])
+                           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 97, in clone
+    return _clone_parametrized(estimator, safe=safe)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 107, in _clone_parametrized
+    return estimator_type([clone(e, safe=safe) for e in estimator])
+                           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 97, in clone
+    return _clone_parametrized(estimator, safe=safe)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ASUS\Documents\diabetes-fairness\.venv\Lib\site-packages\sklearn\base.py", line 151, in _clone_parametrized
+    raise RuntimeError(
+RuntimeError: Cannot clone object CatBoostClassifier(allow_writing_files=False, cat_features=['admission_type_id', 'discharge_disposition_id', 'admission_source_id', 'medical_specialty', 'diag_1_group', 'diag_2_group', 'diag_3_group', 'max_glu_serum', 'A1Cresult', 'change', 'diabetesMed', 'metformin', 'repaglinide', 'nateglinide', 'chlorpropamide', 'glimepiride', 'acetohexamide', 'glipizide', 'glyburide', 'tolbutamide', 'pioglitazone', 'rosiglitazone', 'acarbose', 'miglitol', 'troglitazone', 'tolazamide', 'insulin', 'glyburide-metformin', 'glipizide-metformin', 'glimepiride-pioglitazone', 'metformin-rosiglitazone', 'metformin-pioglitazone'], depth=5, iterations=500, l2_leaf_reg=16.02486891017624, learning_rate=0.05, random_seed=42, scale_pos_weight=2.7895077686144236, thread_count=4, verbose=0), as the constructor either does not set or modifies parameter cat_features

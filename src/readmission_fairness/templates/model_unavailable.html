@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% set page_title = "Patient Prediction" %}
+{% set page_desc = "The prediction service needs the final model saved by stage C." %}
+{% block content %}
+<div class="alert bad"><i data-lucide="circle-alert"></i>
+  <div><strong>The final model is not loaded.</strong> Run <code>python scripts/03_mitigation.py</code> to create
+  <code>outputs/models/final_model.joblib</code>, then restart the app. The research pages still work.
+  {% if model_error %}<div class="tiny mt-1">{{ model_error }}</div>{% endif %}</div>
+</div>
+{% endblock %}

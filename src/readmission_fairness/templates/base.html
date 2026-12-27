@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ page_title }}{% endblock %} · FairReadmit AI</title>
+<meta name="description" content="FairReadmit AI – fairness-aware prediction of 30-day hospital readmission for patients with diabetes. Educational research prototype.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23237F83'/%3E%3Cpath d='M16 25s-8-4.8-8-10.4A4.6 4.6 0 0 1 16 11.6a4.6 4.6 0 0 1 8 3c0 5.6-8 10.4-8 10.4z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M9 17h4l1.5-3 2.5 6 1.5-3H23' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<script>document.documentElement.classList.add('js');</script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('dashboard') }}" aria-label="FairReadmit AI home">
+      <span class="brand-mark" aria-hidden="true">
+        {# Logo: heart + pulse line + AI node #}
+        <svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 27s-10-5.9-10-12.8A5.6 5.6 0 0 1 16 10.5a5.6 5.6 0 0 1 10 3.7" stroke-width="2.1"/>
+          <path d="M6.5 17.5h5l1.8-3.6 3 7.2 1.8-3.6h2.4" stroke-width="2"/>
+          <circle cx="24.5" cy="21" r="2.4" stroke-width="1.8"/>
+          <path d="M24.5 18.6v-2.3M26.9 21h2.1M24.5 23.4v2.1M22.6 19.2l-1.4-1.3" stroke-width="1.6"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-name">FairReadmit <span>AI</span></span>
+        <span class="brand-tag">Fairness-Aware Healthcare Intelligence</span>
+      </span>
+    </a>
+    <div class="nav-label">Navigation</div>
+    <nav class="nav">
+      {% for item in nav %}
+      <a href="{{ url_for(item.endpoint) }}" class="{{ 'active' if request.endpoint in (item.endpoint, item.endpoint ~ '_alias') or (item.endpoint == 'predict_page' and request.endpoint in ('predict_submit', 'predict_edit', 'predict_form')) }}"
+         {% if request.endpoint == item.endpoint %}aria-current="page"{% endif %}>
+        <i data-lucide="{{ item.icon }}"></i><span>{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      <div class="proto-badge">
+        <i data-lucide="graduation-cap"></i>
+        <div><strong>Educational Research Prototype</strong>Not clinically validated. Not for medical decisions.</div>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" data-close-nav></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="row" style="align-items:flex-start; flex-wrap:nowrap">
+        <button class="btn btn-outline btn-sm menu-btn" type="button" data-open-nav aria-label="Open navigation"><i data-lucide="menu"></i></button>
+        <div>
+          <div class="crumbs">
+            <a href="{{ url_for('dashboard') }}">FairReadmit AI</a>
+            {% block crumbs %}<i data-lucide="chevron-right"></i><span>{{ page_title }}</span>{% endblock %}
+          </div>
+          <h1 class="page-title">{{ page_title }}</h1>
+          <p class="page-desc">{{ page_desc }}</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        {% if model_ready %}
+        <span class="status-pill" title="final_model.joblib loaded: {{ model_name }}"><span class="status-dot"></span>Model loaded &amp; ready</span>
+        {% else %}
+        <span class="status-pill down" title="{{ model_error }}"><span class="status-dot"></span>Model not loaded</span>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="content" id="content">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+      FairReadmit AI · {{ disclaimer }} All research figures are read from <code>outputs/tables</code>.
+    </footer>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

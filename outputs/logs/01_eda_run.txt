@@ -1,0 +1,112 @@
+Raw file: 101,766 encounters x 50 columns
+Duplicates: {'rows': 101766, 'duplicate_encounter_id': 0, 'fully_identical_rows': 0, 'identical_rows_ignoring_encounter_id': 0, 'patients': 71518, 'patients_with_>1_encounter': 16773, 'encounters_of_repeat_patients': 47021, 'max_encounters_per_patient': 40}
+
+Expired / hospice encounters by label:
+ readmitted                     <30  >30    NO
+reason                                       
+Expired                          0    0  1642
+Expired at home                  0    0     8
+Expired in a medical facility    0    0     2
+Hospice / home                  19   36   344
+Hospice / medical facility      24    7   341
+
+Cleaning log:
+                           step  rows_before  rows_after  rows_removed
+0                define target       101766      101766             0
+1       duplicate encounter_id       101766      101766             0
+2       gender Unknown/Invalid       101766      101763             3
+3  expired / hospice discharge       101763       99340          2423
+4        recode missing values        99340       99340             0
+
+Missing values (before -> after):
+                           missing_before  pct_before    status_after  unhandled_missing_after  recoded_as_category_after  pct_recoded_after  imputed_after
+column                                                                                                                                                    
+race                                2273        2.23     column kept                        0                       2232               2.25              0
+gender                                 3        0.00     column kept                        0                          0               0.00              0
+weight                             98569       96.86  column dropped                        0                          0               0.00              0
+admission_type_id                  10396       10.22     column kept                        0                      10144              10.21              0
+discharge_disposition_id            4680        4.60     column kept                        0                       4680               4.71              0
+admission_source_id                 7067        6.94     column kept                        0                       6854               6.90              0
+payer_code                         40256       39.56  column dropped                        0                          0               0.00              0
+medical_specialty                  49949       49.08     column kept                        0                      48614              48.94              0
+diag_1                                21        0.02     column kept                        0                         20               0.02              0
+diag_2                               358        0.35     column kept                        0                        356               0.36              0
+diag_3                              1423        1.40     column kept                        0                       1419               1.43              0
+
+'None' (= test not performed) kept as a category: {'max_glu_serum': 96420, 'A1Cresult': 84748}
+
+Class balance:
+                                     n   share
+readmit_30_days                              
+0                          88026.0000  0.8861
+1                          11314.0000  0.1139
+imbalance_ratio (neg:pos)      7.7803     NaN
+
+race:
+                      n  patients   share  positives    rate  ci_low  ci_high
+race                                                                        
+Caucasian        74220     52412  0.7471       8556  0.1153  0.1130   0.1176
+AfricanAmerican  18772     12672  0.1890       2149  0.1145  0.1100   0.1191
+Hispanic          2017      1517  0.0203        212  0.1051  0.0925   0.1193
+Other             1471      1179  0.0148        144  0.0979  0.0837   0.1141
+Asian              628       508  0.0063         65  0.1035  0.0820   0.1298
+Unknown           2232      1945  0.0225        188  0.0842  0.0734   0.0965
+
+age_group:
+                n  patients   share  positives    rate  ci_low  ci_high
+age_group                                                             
+<30         2499      1808  0.0252        279  0.1116  0.0999   0.1246
+30-60      30431     21899  0.3063       3115  0.1024  0.0990   0.1058
+60+        66410     46621  0.6685       7920  0.1193  0.1168   0.1217
+
+gender:
+             n  patients   share  positives    rate  ci_low  ci_high
+gender                                                             
+Female  53454     37240  0.5381       6128  0.1146  0.1120   0.1174
+Male    45886     32750  0.4619       5186  0.1130  0.1102   0.1159
+
+Chi-square (base rate vs attribute):
+    attribute                       sample      n        chi2  dof       p_value
+0       race               all encounters  99340   26.883635    5  6.009708e-05
+1       race  first encounter per patient  69987   18.246988    5  2.652268e-03
+2  age_group               all encounters  99340   59.162127    2  1.422680e-13
+3  age_group  first encounter per patient  69987  153.522579    2  4.602519e-34
+4     gender               all encounters  99340    0.627225    1  4.283750e-01
+5     gender  first encounter per patient  69987    0.290727    1  5.897549e-01
+
+Engineered features:
+                  feature   mean  median  max  mean_not_readmitted  mean_readmitted  spearman_with_target
+      total_prior_visits  1.199     0.0 80.0                1.093            2.017                 0.126
+           n_meds_active  1.187     1.0  6.0                1.187            1.190                 0.004
+          n_meds_changed  0.287     0.0  4.0                0.281            0.336                 0.038
+            labs_per_day 14.317    11.0 92.0               14.453           13.259                -0.029
+            meds_per_day  5.071     4.0 42.0                5.104            4.811                -0.019
+prior_encounters_in_data  0.625     0.0 39.0                0.549            1.222                 0.128
+
+Split profile:
+                            train  validation        test
+encounters            63577.0000  15894.0000  19869.0000
+share_of_data             0.6400      0.1600      0.2000
+patients              44793.0000  11196.0000  13998.0000
+positives              7240.0000   1810.0000   2264.0000
+base_rate                 0.1139      0.1139      0.1139
+race=Caucasian            0.7471      0.7471      0.7471
+race=AfricanAmerican      0.1890      0.1890      0.1890
+race=Unknown              0.0225      0.0225      0.0224
+race=Hispanic             0.0203      0.0203      0.0203
+race=Other                0.0148      0.0148      0.0148
+race=Asian                0.0063      0.0063      0.0063
+age_group=60+             0.6667      0.6682      0.6744
+age_group=30-60           0.3087      0.3026      0.3019
+age_group=<30             0.0246      0.0292      0.0237
+gender=Female             0.5394      0.5306      0.5398
+gender=Male               0.4606      0.4694      0.4602
+
+Figures:
+  00_missing_values.png
+  01_class_balance.png
+  02_group_representation.png
+  02b_age_decades.png
+  03_base_rate_by_group.png
+  04_intersection_race_age_group.png
+  04_intersection_race_gender.png

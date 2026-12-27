@@ -1,0 +1,39 @@
+{
+  "strict": {
+    "per_approach": {
+      "baseline": "baseline",
+      "random_oversampling": "pre_random_oversampling_ratio0.5",
+      "random_undersampling": "pre_random_undersampling_ratio0.5",
+      "hybrid_resampling": "pre_resample_age_group_kamiran",
+      "weighted_loss": "in_weights_age_group_balanced",
+      "group_threshold": "group_min_age_EO"
+    },
+    "best": {
+      "approach": "group_threshold",
+      "candidate": "group_min_age_EO",
+      "threshold": "{\"<30\": 0.75, \"30-60\": 0.665, \"60+\": 0.645}"
+    },
+    "best_model_without_mitigation": "logreg_stageB_without"
+  },
+  "margin": {
+    "per_approach": {
+      "baseline": "baseline",
+      "random_oversampling": "pre_random_oversampling_ratio1.0",
+      "random_undersampling": "pre_random_undersampling_ratio0.5",
+      "hybrid_resampling": "pre_resample_age_group_kamiran",
+      "weighted_loss": "in_weights_age_group_kamiran",
+      "group_threshold": "group_max_recall_EO10"
+    },
+    "best": {
+      "approach": "group_threshold",
+      "candidate": "group_max_recall_EO10",
+      "threshold": "{\"<30\": 0.785, \"30-60\": 0.665, \"60+\": 0.66}"
+    },
+    "best_model_without_mitigation": "catboost_tuned_without_base"
+  },
+  "recorded_before_test": {
+    "primary_floor": "margin",
+    "reason": "strict sits exactly on 0.85 on validation (2-3 of 5 CV folds reach 0.85 for the group rules); margin leaves the validation sampling error",
+    "caveat_from_cv": "age-group thresholds did not keep their EO advantage on held-out folds (0.17-0.20 vs 0.11 for one global threshold)"
+  }
+}

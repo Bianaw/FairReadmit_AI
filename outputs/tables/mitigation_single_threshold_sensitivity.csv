@@ -1,0 +1,39 @@
+approach,method,candidate,rule,feasible
+baseline,baseline,baseline,requirements,False
+baseline,baseline,baseline,requirements + margin,False
+random_oversampling,pre,pre_random_oversampling_ratio0.3,requirements,False
+random_oversampling,pre,pre_random_oversampling_ratio0.3,requirements + margin,False
+random_oversampling,pre,pre_random_oversampling_ratio0.5,requirements,False
+random_oversampling,pre,pre_random_oversampling_ratio0.5,requirements + margin,False
+random_oversampling,pre,pre_random_oversampling_ratio0.7,requirements,False
+random_oversampling,pre,pre_random_oversampling_ratio0.7,requirements + margin,False
+random_oversampling,pre,pre_random_oversampling_ratio0.85,requirements,False
+random_oversampling,pre,pre_random_oversampling_ratio0.85,requirements + margin,False
+random_oversampling,pre,pre_random_oversampling_ratio1.0,requirements,False
+random_oversampling,pre,pre_random_oversampling_ratio1.0,requirements + margin,False
+random_undersampling,pre,pre_random_undersampling_ratio0.3,requirements,False
+random_undersampling,pre,pre_random_undersampling_ratio0.3,requirements + margin,False
+random_undersampling,pre,pre_random_undersampling_ratio0.5,requirements,False
+random_undersampling,pre,pre_random_undersampling_ratio0.5,requirements + margin,False
+random_undersampling,pre,pre_random_undersampling_ratio0.7,requirements,False
+random_undersampling,pre,pre_random_undersampling_ratio0.7,requirements + margin,False
+random_undersampling,pre,pre_random_undersampling_ratio0.85,requirements,False
+random_undersampling,pre,pre_random_undersampling_ratio0.85,requirements + margin,False
+random_undersampling,pre,pre_random_undersampling_ratio1.0,requirements,False
+random_undersampling,pre,pre_random_undersampling_ratio1.0,requirements + margin,False
+hybrid_resampling,pre,pre_resample_age_group_kamiran,requirements,False
+hybrid_resampling,pre,pre_resample_age_group_kamiran,requirements + margin,False
+hybrid_resampling,pre,pre_resample_age_group_balanced,requirements,False
+hybrid_resampling,pre,pre_resample_age_group_balanced,requirements + margin,False
+hybrid_resampling,pre,pre_resample_racexage_groupxgender_kamiran,requirements,False
+hybrid_resampling,pre,pre_resample_racexage_groupxgender_kamiran,requirements + margin,False
+hybrid_resampling,pre,pre_resample_racexage_groupxgender_balanced,requirements,False
+hybrid_resampling,pre,pre_resample_racexage_groupxgender_balanced,requirements + margin,False
+weighted_loss,in,in_weights_age_group_kamiran,requirements,False
+weighted_loss,in,in_weights_age_group_kamiran,requirements + margin,False
+weighted_loss,in,in_weights_age_group_balanced,requirements,False
+weighted_loss,in,in_weights_age_group_balanced,requirements + margin,False
+weighted_loss,in,in_weights_racexage_groupxgender_kamiran,requirements,False
+weighted_loss,in,in_weights_racexage_groupxgender_kamiran,requirements + margin,False
+weighted_loss,in,in_weights_racexage_groupxgender_balanced,requirements,False
+weighted_loss,in,in_weights_racexage_groupxgender_balanced,requirements + margin,False

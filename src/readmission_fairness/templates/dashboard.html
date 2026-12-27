@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import kpi, caption, split_toggle, series_legend %}
+{% set page_title = "Dashboard" %}
+{% set page_desc = "Overview of the research: the data, the selected model and how fairness changed after bias mitigation." %}
+{% block crumbs %}<i data-lucide="chevron-right"></i><span>Dashboard</span>{% endblock %}
+
+{% block content %}
+{% set ds = data.dataset %}{% set fm = data.final %}{% set k = data.kpis %}{% set crit = data.criteria %}
+<section class="hero">
+  <svg class="hero-art" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M16 27s-10-5.9-10-12.8A5.6 5.6 0 0 1 16 10.5a5.6 5.6 0 0 1 10 3.7" stroke-width="1.2"/>
+    <path d="M6.5 17.5h5l1.8-3.6 3 7.2 1.8-3.6h2.4" stroke-width="1.2"/>
+    <circle cx="24.5" cy="21" r="2.4" stroke-width="1"/>
+  </svg>
+  <h1>FairReadmit AI</h1>
+  <div class="hero-sub">Fairness-Aware Hospital Readmission Prediction</div>
+  <p class="lead">FairReadmit AI combines machine learning with algorithmic fairness to predict 30-day hospital readmission of patients with diabetes, and to study and reduce prediction gaps between age, race and gender groups.</p>
+  <div class="row">
+    <a class="btn btn-light" href="{{ url_for('predict_page') }}"><i data-lucide="stethoscope"></i>New Prediction</a>
+    <a class="btn btn-glass" href="{{ url_for('fairness') }}"><i data-lucide="scale"></i>Explore Fairness Analysis</a>
+  </div>
+  <div class="hero-chips">
+    <span class="hero-chip">{{ ds.name }}</span>
+    {% if fm %}<span class="hero-chip">{{ fm.model_type.split(' (')[0] }} + {{ fm.approach }}</span>{% endif %}
+    <span class="hero-chip">Educational research prototype</span>
+  </div>
+</section>
+
+<div class="grid g-6 mt-3">
+  {{ kpi("Total Hospital Records", ds.original_records|num(0) if ds.original_records is not none else none, "hospital",
+         sub=("Encounters in the original file · " ~ (ds.cleaned_records|num(0)) ~ " after cleaning") if ds.cleaned_records else none) }}
+  {{ kpi("Protected Attributes", ds.protected|length if ds.protected else none, "shield-check", sub=ds.protected|join(" · ")) }}
+  {{ kpi("Mitigation Techniques", data.n_mitigation, "sliders-horizontal", sub="Pre-, in- and post-processing, compared with the baseline") }}
+  {{ kpi("Final Model", (fm.model_type.split(' (')[0] ~ " + " ~ fm.approach) if fm else none, "badge-check", text=True,
+         sub=(fm.model_type.split(' (')[1].rstrip(')').split(',')[0] ~ ", no protected inputs · " ~ fm.category) if fm and ' (' in fm.model_type else (fm.category if fm else none)) }}
+  {{ kpi("Model Accuracy", (fm.test.accuracy|pct) if fm and fm.test.accuracy is not none else none, "target",
+         sub=("Test set · validation " ~ (fm.validation.accuracy|pct) ~ " · required ≥ " ~ (crit.min_accuracy|pct(0)) ~ " · recall test " ~ (fm.test.recall_TPR|pct) ~ " / validation " ~ (fm.validation.recall_TPR|pct)) if fm else none) }}
+  {{ kpi("Fairness Gap Reduction", (k.test.reduction|pct) if k.test and k.test.reduction is not none else none, "trending-down",
+         sub=("Test set, worst-case Equalized Odds gap " ~ (k.test.baseline_gap|num) ~ " → " ~ (k.test.final_gap|num) ~ " · required ≤ " ~ (crit.max_eo|num(2)) ~ (": not met on test" if fm and fm.requirements.test[1].met == false else "") ~ " · validation " ~ (k.validation.final_gap|num)) if k.test and k.validation else none,
+         delta=("Gap " ~ ("reduced" if k.test.reduction > 0 else "increased")) if k.test and k.test.reduction is not none else none,
+         delta_tone=("good" if k.test and k.test.reduction and k.test.reduction > 0 else "bad"),
+         delta_icon=("arrow-down-right" if k.test and k.test.reduction and k.test.reduction > 0 else "arrow-up-right")) }}
+</div>
+
+{% if fm and fm.requirements_note %}<div class="alert warn mt-2" id="requirementsNote"><i data-lucide="triangle-alert"></i><div><strong>{{ fm.requirements_note }}</strong> The fairness result is therefore not confirmed on held-out data.</div></div>{% endif %}
+
+<div class="grid g-3 mt-3">
+  <section class="card">
+    <div class="card-head">
+      <div><h2><span class="card-icon"><i data-lucide="pie-chart"></i></span>Class Distribution</h2>
+      <p>Target after cleaning: readmitted within 30 days</p></div>
+    </div>
+    <div class="chart-box"><canvas id="classChart" aria-label="Doughnut chart of target classes" role="img"></canvas></div>
+    {{ caption("Imbalance ratio " ~ ((ds.imbalance_ratio|num(1)) if ds.imbalance_ratio else "n/a") ~ " : 1 (not readmitted : readmitted). Source: eda_class_balance.csv") }}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2><span class="card-icon"><i data-lucide="scale"></i></span>Fairness Improvement</h2>
+      <p>Equalized Odds gap by attribute (lower is fairer)</p></div>
+      {{ split_toggle("eoSplit") }}
+    </div>
+    <div class="chart-box"><canvas id="eoChart" aria-label="Bar chart of Equalized Odds gaps" role="img"></canvas></div>
+    {{ caption("Baseline Model = " ~ (fm.model_type.split(' (')[0] if fm else "base model") ~ " with one threshold. Final Model = the same model with " ~ (data.final_name or "n/a") ~ ". Only groups with enough cases are compared (“stable groups”).") }}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2><span class="card-icon"><i data-lucide="activity"></i></span>Model Performance</h2>
+      <p>Baseline vs. final model, overall</p></div>
+      {{ split_toggle("perfSplit") }}
+    </div>
+    <div class="chart-box"><canvas id="perfChart" aria-label="Bar chart of model performance" role="img"></canvas></div>
+    {{ caption("Requirements: accuracy ≥ " ~ (crit.min_accuracy|pct(0)) ~ ", Equalized Odds gap ≤ " ~ (crit.max_eo|num(2)) ~ " and balanced accuracy ≥ " ~ (crit.min_balanced_accuracy|num(2)) ~ ", so accuracy cannot come from predicting “not readmitted” for everyone. Recall, precision and F1 are reported without a minimum. Project criteria, not a medical standard.") }}
+  </section>
+</div>
+
+<section class="card mt-3">
+  <div class="card-head">
+    <div><h2><span class="card-icon"><i data-lucide="workflow"></i></span>Project Workflow</h2>
+    <p>The four research stages behind the system</p></div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('about') }}">About the project<i data-lucide="arrow-right"></i></a>
+  </div>
+  <div class="flow">
+    <a class="flow-step" href="{{ url_for('dataset') }}" style="color:inherit;text-decoration:none">
+      <div class="flow-num"><i data-lucide="database"></i></div>
+      <div class="tiny">Stage A</div><h3>Data Analysis</h3>
+      <p>Cleaning, missing values, class imbalance and group representation in {{ (ds.cleaned_records|num(0)) if ds.cleaned_records else "the" }} encounters.</p>
+    </a>
+    <a class="flow-step" href="{{ url_for('models') }}" style="color:inherit;text-decoration:none">
+      <div class="flow-num"><i data-lucide="brain-circuit"></i></div>
+      <div class="tiny">Stage B</div><h3>Base Model Search</h3>
+      <p>{{ data.base.candidates_evaluated if data.base else "Many" }} models evaluated (classical baselines, six tuned algorithms, ensembles, dummy references), audited for fairness; {{ data.base.model if data.base else "the base model" }} selected on validation together with its age-group thresholds.</p>
+    </a>
+    <a class="flow-step" href="{{ url_for('fairness') }}" style="color:inherit;text-decoration:none">
+      <div class="flow-num"><i data-lucide="scale"></i></div>
+      <div class="tiny">Stage C</div><h3>Bias Mitigation</h3>
+      <p>{{ data.n_mitigation or "Several" }} pre-, in- and post-processing techniques, selected on validation only.</p>
+    </a>
+    <a class="flow-step" href="{{ url_for('predict_page') }}" style="color:inherit;text-decoration:none">
+      <div class="flow-num"><i data-lucide="stethoscope"></i></div>
+      <div class="tiny">Stage D</div><h3>Final Prediction</h3>
+      <p>The selected model with age-group thresholds and TreeSHAP explanations, served in this application.</p>
+    </a>
+  </div>
+</section>
+
+<script id="page-data" type="application/json">{{ {"classes": ds.classes, "eo": data.eo, "performance": data.performance}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import kpi, caption, split_toggle %}
+{% set page_title = "Algorithmic Fairness Analysis" %}
+{% set page_desc = "Do prediction errors fall equally on age, race and gender groups? Baseline model vs. final model, before and after bias mitigation." %}
+{% block crumbs %}<i data-lucide="chevron-right"></i><span>Fairness Analysis</span>{% endblock %}
+
+{% block content %}
+{% set k = data.kpis %}
+<div class="alert info">
+  <i data-lucide="scale"></i>
+  <div>A model can be accurate on average and still miss more readmissions, or raise more false alarms, in one group than in another. These gaps are measured per protected attribute. They are <strong>observational associations</strong>, not proof of causation or discrimination, and improving one fairness metric does not make a model fair.</div>
+</div>
+
+<div class="grid g-4 mt-2">
+  {{ kpi("Baseline Fairness Gap", (k.test.baseline_gap|num) if k.test else none, "triangle-alert",
+         sub=("Worst-case Equalized Odds, test · validation " ~ (k.validation.baseline_gap|num)) if k.validation else none) }}
+  {{ kpi("Final Model Fairness Gap", (k.test.final_gap|num) if k.test else none, "shield-check",
+         sub=("Worst-case Equalized Odds, test · validation " ~ (k.validation.final_gap|num)) if k.validation else none) }}
+  {{ kpi("Fairness Gap Reduction", (k.test.reduction|pct) if k.test and k.test.reduction is not none else none, "trending-down",
+         sub=("Test set · validation " ~ (k.validation.reduction|pct)) if k.validation else none,
+         delta=("Gap " ~ ("reduced" if k.test.reduction > 0 else "increased")) if k.test and k.test.reduction is not none else none,
+         delta_tone=("good" if k.test and k.test.reduction and k.test.reduction > 0 else "bad"),
+         delta_icon=("arrow-down-right" if k.test and k.test.reduction and k.test.reduction > 0 else "arrow-up-right")) }}
+  {{ kpi("Protected Attributes Analyzed", data.attributes|length, "users", sub=data.attributes.values()|join(" · ")) }}
+</div>
+<p class="tiny muted mt-1">Fairness gap = largest Equalized Odds difference over the stable groups of any protected attribute (<code>worst_EO_stable</code>). <strong>“Stable” refers only to the number of cases</strong>: at least {{ data.criteria.min_pos_stable }} positives and {{ data.criteria.min_neg_stable }} negatives in the group. It does not prove that the result is statistically stable. Project requirement: gap ≤ {{ data.criteria.max_eo|num(2) }}{% if data.final %}{% for s in ['validation', 'test'] %}{% set q = data.final.requirements[s][1] %}{% if q.met is not none %} · {{ s }}: <strong>{{ 'met' if q.met else 'not met' }}</strong>{% endif %}{% endfor %}{% endif %}.</p>
+
+<section class="card mt-3" id="errorTypes">
+  <div class="card-head"><div><h2><span class="card-icon"><i data-lucide="stethoscope"></i></span>What the Errors Mean Here</h2>
+    <p>Positive = flagged as at risk of readmission within 30 days</p></div></div>
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>Term</th><th>In this system</th><th>If it is higher in one group</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>FN</b> · False Negative</td><td class="small">A patient who was readmitted but was not flagged</td><td class="small" rowspan="2">More of that group's at-risk patients are missed and could go without follow-up. Medically the more serious error.</td></tr>
+    <tr><td class="nowrap"><b>FNR</b> = FN / (FN + TP)</td><td class="small">Share of actual readmissions that were missed (1 − Recall)</td></tr>
+    <tr><td class="nowrap"><b>FP</b> · False Positive</td><td class="small">A patient who was flagged but was not readmitted</td><td class="small" rowspan="2">That group receives more unnecessary alerts, using staff time and causing avoidable worry.</td></tr>
+    <tr><td class="nowrap"><b>FPR</b> = FP / (FP + TN)</td><td class="small">Share of patients without readmission who were flagged</td></tr>
+  </tbody></table></div>
+  <p class="tiny muted mt-1">Equalized Odds covers both: it is the larger of the TPR gap (equal to the FNR gap) and the FPR gap. Compare counts only within a group; between groups of different size, compare rates. Research prototype, not clinically validated. <a href="{{ url_for('about') }}#clinicalImpact">Clinical &amp; Ethical Impact</a></p>
+</section>
+
+<section class="card mt-3">
+  <div class="card-head" style="flex-wrap:wrap">
+    <div><h2><span class="card-icon"><i data-lucide="bar-chart-3"></i></span>Fairness Metrics by Protected Attribute</h2>
+      <p id="metricHelp">Baseline model vs. final model</p></div>
+    <div class="controls">
+      {{ split_toggle("fSplit") }}
+      <div class="seg" id="fScope" role="group" aria-label="Groups">
+        <button type="button" data-value="stable groups" class="on">Stable groups</button>
+        <button type="button" data-value="all groups">All groups</button>
+      </div>
+    </div>
+  </div>
+  <div class="seg" id="fMetric" role="group" aria-label="Fairness metric" style="margin-bottom:14px">
+    {% for m in data.metrics %}<button type="button" data-value="{{ m.key }}" class="{{ 'on' if loop.first }}">{{ m.label }}</button>{% endfor %}
+  </div>
+  <div class="grid g-main">
+    <div class="chart-box tall"><canvas id="fChart" role="img" aria-label="Grouped bar chart: fairness metric by protected attribute, baseline vs final"></canvas></div>
+    <div class="stack" style="gap:10px" id="fDeltas">
+      {% for a, label in data.attributes.items() %}
+      <div class="th-item" style="padding:14px"><div><b>{{ label }}</b><div class="tiny muted" id="fvals-{{ a }}"></div></div><span class="badge" id="delta-{{ a }}"></span></div>
+      {% endfor %}
+      <p class="tiny muted" id="fBetter"></p>
+    </div>
+  </div>
+  {{ caption("Source: mitigation_<split>_fairness_summary.csv. For Disparate Impact closer to 1.0 is fairer; for every other metric lower is fairer.") }}
+</section>
+
+<section class="card mt-3">
+  <div class="card-head" style="flex-wrap:wrap">
+    <div><h2><span class="card-icon"><i data-lucide="users"></i></span>Error Rates per Group</h2>
+      <p>Where the gaps come from: the rate in every group, baseline vs. final</p></div>
+    <div class="controls">
+      <div class="seg" id="rAttr" role="group" aria-label="Attribute">
+        {% for a, label in data.attributes.items() %}<button type="button" data-value="{{ a }}" class="{{ 'on' if loop.first }}">{{ label }}</button>{% endfor %}
+      </div>
+      <div class="seg" id="rRate" role="group" aria-label="Rate">
+        <button type="button" data-value="recall" class="on">Recall (TPR)</button>
+        <button type="button" data-value="fpr">FPR</button>
+      </div>
+      {{ split_toggle("rSplit") }}
+    </div>
+  </div>
+  <div class="chart-box"><canvas id="rChart" role="img" aria-label="Grouped bar chart of per-group rates"></canvas></div>
+  {{ caption("Groups marked * have too few cases (or are race 'Unknown'), so their rates are unreliable. Source: mitigation_<split>_by_group.csv.") }}
+</section>
+
+<section class="card mt-3">
+  <div class="card-head" style="flex-wrap:wrap">
+    <div><h2><span class="card-icon"><i data-lucide="table-2"></i></span>Performance by Population Group</h2>
+      <p>Recall and false positive rate per group, baseline → final model</p></div>
+    {{ split_toggle("gSplit") }}
+  </div>
+  <div class="table-wrap">
+    <table class="tbl compact" id="groupTable">
+      <thead><tr><th>Attribute</th><th>Group</th><th class="num">Group size</th><th class="num">Positive cases</th>
+        <th class="num">Recall baseline</th><th class="num">Recall final</th><th class="num">Recall 95% CI (final)</th>
+        <th class="num">FPR baseline</th><th class="num">FPR final</th><th title="Number of cases only, not proven statistical stability">Case count</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  {{ caption("Positive cases = encounters readmitted within 30 days. Stable / Unstable refers to the number of cases in the group, not to proven statistical stability: see the wide confidence intervals of small groups. Race 'Unknown' is missing data, not a group.") }}
+</section>
+
+{% set gc = data.group_comparison %}
+<section class="card mt-3" id="majMin">
+  <div class="card-head" style="flex-wrap:wrap">
+    <div><h2><span class="card-icon"><i data-lucide="split"></i></span>Majority vs. Minority Group Comparison</h2>
+      <p>A reference model (default: Baseline Model, before mitigation) vs. another model, for the largest and the smallest groups. Any of the six techniques can be chosen on either side.</p></div>
+    <div class="controls">
+      <div class="seg" id="mAttr" role="group" aria-label="Protected attribute">
+        {% for a, label in data.attributes.items() %}<button type="button" data-value="{{ a }}" class="{{ 'on' if loop.first }}">{{ label }}</button>{% endfor %}
+      </div>
+      {{ split_toggle("mSplit") }}
+    </div>
+  </div>
+  {% if gc.data %}
+  <div class="controls" style="margin-bottom:14px">
+    <label class="tiny muted" for="mMetric">Metric</label>
+    <select id="mMetric" style="width:auto;min-width:180px">
+      {% for m in gc.metrics %}<option value="{{ m.key }}" {{ 'selected' if m.key == 'accuracy' }}>{{ m.label }}</option>{% endfor %}
+    </select>
+    <label class="tiny muted" for="mBefore">Before (reference)</label>
+    <select id="mBefore" style="width:auto;min-width:220px">
+      {% for m in gc.models %}<option value="{{ m.approach }}" {{ 'selected' if m.approach == 'baseline' }}>{{ m.name }}{{ ' (final model)' if m.final }}</option>{% endfor %}
+    </select>
+    <label class="tiny muted" for="mModel">After (model)</label>
+    <select id="mModel" style="width:auto;min-width:240px">
+      {% for m in gc.models if m.approach != 'baseline' %}<option value="{{ m.approach }}" {{ 'selected' if m.final }}>{{ m.name }}{{ ' (final model)' if m.final }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="alert info" style="margin-bottom:14px"><i data-lucide="info"></i><div id="mNote"></div></div>
+  <div class="grid g-main">
+    <div class="chart-box tall"><canvas id="mChart" role="img" aria-label="Grouped bar chart: metric per group before and after mitigation"></canvas></div>
+    <div class="stack" style="gap:10px">
+      <div class="th-item" style="padding:14px;display:block"><b>Majority–minority gap</b>
+        <div class="tiny muted" id="mGapHelp"></div>
+        <div id="mGaps" style="margin-top:8px"></div></div>
+      <div class="th-item" style="padding:14px;display:block"><b>Change per group</b>
+        <div id="mChanges" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+  <div class="table-wrap mt-2">
+    <table class="tbl compact" id="mTable">
+      <thead><tr><th>Group</th><th>Role</th><th></th><th class="num">Records</th><th class="num">Share of dataset</th>
+        <th class="num">Positive / negative</th><th class="num">Accuracy</th><th class="num">Balanced acc.</th>
+        <th class="num">Recall</th><th class="num">Precision</th><th class="num">FPR</th><th class="num">FNR</th>
+        <th class="num">F1</th><th title="Number of cases only, not proven statistical stability">Case count</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  {{ caption("Roles come from the actual record counts of the cleaned dataset (eda_representation_<attribute>.csv): majority = most records. Records and positive/negative counts are for the selected split. The combined under-represented row is computed from the summed confusion counts of those groups. Unstable = fewer than " ~ data.criteria.min_pos_stable ~ " positives or negatives in the split (or race 'Unknown'): interpret with caution. Stable means enough cases, not proven statistical stability. Source: mitigation_<split>_by_group.csv.") }}
+  {% else %}<div class="na-box">Not available: per-group result files missing.</div>{% endif %}
+</section>
+
+<section class="mt-3">
+  <div class="section-title"><h2>Ethical Insights</h2><span class="tiny muted">Generated from the result files: improvements and regressions</span></div>
+  {% if data.insights %}
+  <div class="grid g-2">
+    {% for i in data.insights %}
+    {% set ic = {'positive': 'trending-down', 'negative': 'trending-up', 'mixed': 'arrow-left-right', 'warning': 'triangle-alert', 'neutral': 'info'}[i.tone] %}
+    {% set tag = {'positive': 'Improved', 'negative': 'Worsened', 'mixed': 'Trade-off / mixed', 'warning': 'Limitation', 'neutral': 'Note'}[i.tone] %}
+    <div class="insight {{ i.tone }}">
+      <span class="ic"><i data-lucide="{{ ic }}"></i></span>
+      <div><div class="tag">{{ tag }}</div><h3>{{ i.title }}</h3><p>{{ i.text }}</p></div>
+    </div>
+    {% endfor %}
+    <div class="insight neutral">
+      <span class="ic"><i data-lucide="brain"></i></span>
+      <div><div class="tag">Interpretation</div>{% if data.final and data.final.group_thresholds %}<h3>Improving one attribute can shift gaps to another</h3>
+        <p>The final model adjusts thresholds for age groups only. Its effect on race and gender gaps is a side effect, shown above as measured. Group thresholds also mean age is used at decision time, which is itself an ethical choice that should be disclosed.</p>{% else %}<h3>Accuracy first: what it means for the groups</h3>
+        <p>The final model uses one threshold for every patient. With accuracy as the main metric the model flags fewer patients, so gaps in recall between groups are measured on a small number of flagged patients and can move between validation and test, as shown above.</p>{% endif %}</div>
+    </div>
+  </div>
+  {% else %}<div class="na-box">Not available: comparison files missing.</div>{% endif %}
+</section>
+
+<script id="page-data" type="application/json">{{ {"summary": data.summary, "groups": data.groups, "metrics": data.metrics, "attributes": data.attributes, "gc": data.group_comparison}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/fairness.js') }}"></script>{% endblock %}

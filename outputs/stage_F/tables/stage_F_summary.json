@@ -1,0 +1,84 @@
+{
+  "val_base_rate": 0.11387945136529508,
+  "dummy_accuracy_val": 0.8861205486347049,
+  "stage_B_reference_reproduced": true,
+  "stage_B_reference_val_pr_auc": 0.22801969137763659,
+  "tuned_params": {
+    "catboost": {
+      "iterations": 500,
+      "depth": 5,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 16.02486891017624,
+      "scale_pos_weight": 2.7895077686144236
+    },
+    "extra_trees": {
+      "n_estimators": 500,
+      "max_depth": 12,
+      "min_samples_leaf": 5,
+      "max_features": 0.35,
+      "class_weight": null
+    },
+    "xgboost": {
+      "n_estimators": 400,
+      "max_depth": 6,
+      "learning_rate": 0.02,
+      "min_child_weight": 5.0,
+      "subsample": 0.9329039205580805,
+      "colsample_bytree": 0.902382178748401,
+      "reg_lambda": 0.930456228854914,
+      "reg_alpha": 1.0,
+      "scale_pos_weight": 1.0
+    },
+    "lightgbm": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_child_samples": 50,
+      "subsample": 0.943439167964553,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8486840145296819,
+      "reg_lambda": 0.1719663089359835,
+      "cat_smooth": 30.0,
+      "scale_pos_weight": 7.781353591160221
+    },
+    "random_forest": {
+      "n_estimators": 500,
+      "max_depth": 12,
+      "min_samples_leaf": 5,
+      "max_features": 0.35,
+      "class_weight": null
+    },
+    "logreg": {
+      "C": 1.1080485964481503,
+      "class_weight": "balanced",
+      "l1_ratio": 1.0
+    }
+  },
+  "best_on_validation_by_scenario": {
+    "accuracy_priority": {
+      "model": "xgboost_tuned_with_fe",
+      "accuracy": 0.8166603749842708,
+      "recall": 0.3110497237569061,
+      "balanced_accuracy": 0.596344231375755,
+      "threshold": 0.175
+    },
+    "acc80_max_recall": {
+      "model": "lightgbm_tuned_with_fe",
+      "accuracy": 0.800050333459167,
+      "recall": 0.3392265193370166,
+      "balanced_accuracy": 0.5992497265813171,
+      "threshold": 0.59
+    },
+    "max_accuracy": {
+      "model": "logreg_tuned_without_base",
+      "accuracy": 0.8876305524097143,
+      "recall": 0.029281767955801105,
+      "balanced_accuracy": 0.5136113469145662,
+      "threshold": 0.895
+    }
+  },
+  "acc90_with_guard_on_validation": false,
+  "cache_entries_checked": 39,
+  "cache_entries_refit": 0,
+  "note": "Model search only: no model is selected here; stage B (02_baseline.py) selects."
+}

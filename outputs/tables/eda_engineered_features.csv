@@ -1,0 +1,7 @@
+feature,definition,mean,median,max,mean_not_readmitted,mean_readmitted,spearman_with_target
+total_prior_visits,outpatient + emergency + inpatient visits in the prior year,1.19866116368029,0.0,80.0,1.0934383023197691,2.0173236697896413,0.1262760262720819
+n_meds_active,diabetes medications prescribed (value not 'No'),1.1873666196899537,1.0,6.0,1.187058369118215,1.1897648930528548,0.004107988980250875
+n_meds_changed,diabetes medications whose dose changed (Up / Down),0.28737668612844774,0.0,4.0,0.2811442073932702,0.3358670673501856,0.03750543422367716
+labs_per_day,num_lab_procedures / time_in_hospital,14.317161154618372,11.0,92.0,14.453166164456295,13.259005153558363,-0.02852212741154287
+meds_per_day,num_medications / time_in_hospital,5.070634761576477,4.0,42.0,5.10397209104182,4.811261262945018,-0.01873666378776608
+prior_encounters_in_data,earlier encounters of the same patient in the file,0.6254479565129857,0.0,39.0,0.5487696816849568,1.2220258087325437,0.12784266809357803
